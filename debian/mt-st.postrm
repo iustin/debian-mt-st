@@ -1,0 +1,13 @@
+#!/bin/sh -eu
+
+#DEBHELPER#
+
+if [ "$1" = remove ]
+then
+    update-modules
+fi
+
+if [ "$1" = purge ]
+then
+    update-rc.d mt-st remove >/dev/null
+fi

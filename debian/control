@@ -1,0 +1,18 @@
+Source: mt-st
+Section: admin
+Priority: extra
+Maintainer: Philippe Troin <phil@fifi.org>
+Build-Depends: debhelper (>= 2.2.0)
+Standards-Version: 3.5.5.0
+
+Package: mt-st
+Architecture: any
+Depends: ${shlibs:Depends}
+Description: Linux SCSI tape driver aware magnetic tape control (aka. mt)
+ Mt-st contains a version of "mt" that is aware of Linux's SCSI tape
+ driver. Mt-st is able to set some esoteric control flags like tape partitions.
+ .
+ Mt-st diverts (replaces) the GNU version of mt, in the cpio package.
+ .
+ It also comes with stinit, a program to be run at boot time to set up
+ tape defaults.

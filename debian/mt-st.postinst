@@ -1,0 +1,13 @@
+#!/bin/sh -eu
+
+#DEBHELPER#
+
+if [ "$1" = configure ]; then
+    update-alternatives --install /bin/mt mt /bin/mt-st 20 \
+      --slave \
+	/usr/share/man/man1/mt.1.gz mt.1.gz /usr/share/man/man1/mt-st.1.gz
+    update-rc.d mt-st start 30 S . > /dev/null
+    update-modules
+    /etc/init.d/mt-st reload
+fi
+

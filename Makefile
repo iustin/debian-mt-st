@@ -12,9 +12,9 @@ stinit:	stinit.c
 	$(CC) $(CFLAGS) -o stinit stinit.c
 
 install: mt stinit
-	install -s mt $(BINDIR)
+	install mt $(BINDIR)
 	install -c -m 444 mt.1 $(MANDIR)/man1
-	install -s stinit $(SBINDIR)
+	install stinit $(SBINDIR)
 	install -c -m 444 stinit.8 $(MANDIR)/man8
 
 dist:	clean

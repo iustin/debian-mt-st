@@ -77,10 +77,10 @@ static int verbose = 0;
 /* The device directories being searched */
 typedef struct 
 {
-    const char *dir;
+    char dir[PATH_MAX];
     int selective_scan;
 } devdir;
-static devdir devdirs[] = { {"/dev/scsi", 0}, {"/dev", 1}, {NULL, 0}};
+static devdir devdirs[] = { {"/dev/scsi", 0}, {"/dev", 1}, {"", 0}};
 
 #define DEVFS_PATH    "/dev/tapes"
 #define DEVFS_TAPEFMT DEVFS_PATH "/tape%d"
@@ -563,10 +563,11 @@ find_devfiles(int tapeno, char **names)
     int non_rew[NBR_MODES];
     struct dirent *dent;
     DIR *dirp;
-    char tmpname[PATH_MAX], devname[PATH_MAX];
+    char tmpname[PATH_MAX];
     const char *dn;
-    const devdir *dvd;
-    devdir tmpdevdirs[2];
+    static const devdir *dvd;
+    int tmpdevdirsindex=0;
+    static devdir tmpdevdirs[MAX_TAPES+1];
     struct stat statbuf;
 
     for (found=0; found < NBR_MODES; found++) {
@@ -574,19 +575,29 @@ find_devfiles(int tapeno, char **names)
 	non_rew[found] = FALSE;
     }
 
-    dvd = devdirs;
-    strcpy(tmpname, DEVFS_PATH);
-    if (!stat(tmpname, &statbuf)) {
-	if (S_ISDIR(statbuf.st_mode)) {  /* Assume devfs, one directory for each tape */
-	    sprintf(devname, DEVFS_TAPEFMT, tapeno);
-	    tmpdevdirs[0].dir = devname;
-	    tmpdevdirs[0].selective_scan = FALSE;
-	    tmpdevdirs[1].dir = NULL;
+    if (dvd == NULL && !stat(DEVFS_PATH, &statbuf)) {
+	if (S_ISDIR(statbuf.st_mode) && (dirp=opendir(DEVFS_PATH)) != NULL) {
+	    /* Assume devfs, one directory for each tape */
+	    for ( ; (dent = readdir(dirp)) != NULL; ) {
+		if (!strcmp (dent->d_name, ".")
+		    || !strcmp (dent->d_name, ".."))
+		    continue;
+		snprintf(tmpdevdirs[tmpdevdirsindex].dir,
+			 sizeof(tmpdevdirs[tmpdevdirsindex].dir),
+			 "%s/%s", DEVFS_PATH, dent->d_name);
+		tmpdevdirs[tmpdevdirsindex].selective_scan = FALSE;
+		if (++tmpdevdirsindex == MAX_TAPES)
+		    break;
+	    }
+	    tmpdevdirs[tmpdevdirsindex].dir[0] = 0;
+	    closedir(dirp);
 	    dvd = &tmpdevdirs[0];
 	}
     }
+    if (dvd == NULL)
+	dvd = devdirs;
 
-    for (found=0; found < NBR_MODES && dvd->dir != NULL; dvd++) {
+    for (found=0; found < NBR_MODES && dvd->dir[0] != 0; dvd++) {
 	dn = dvd->dir;
 	if ((dirp = opendir(dn)) == NULL)
 	    continue;
@@ -777,7 +788,9 @@ define_tape(int tapeno, FILE *dbf, devdef_tr *defptr, int print_non_found)
 
     if (!find_devfiles(tapeno, fnames) ||
 	*fnames[0] == '\0') {
-	fprintf(stderr, "Can't find any device files for tape %d.\n", tapeno);
+	if (print_non_found)
+	    fprintf(stderr, "Can't find any device files for tape %d.\n", 
+		    tapeno);
 	free(fnames[0]);
 	return FALSE;
     }
