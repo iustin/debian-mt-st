@@ -1,7 +1,11 @@
+INSTALL= install
+INSTALL_MAN=$(INSTALL) -c -m 444
+INSTALL_BIN=$(INSTALL) $(INSTALL_STRIP_OPT)
+INSTALL_STRIP_OPT=
 CFLAGS=  -Wall -O2
 SBINDIR= /sbin
 BINDIR=  /bin
-MANDIR= /usr/man
+MANDIR= /usr/share/man
 
 all:	mt stinit
 
@@ -12,10 +16,17 @@ stinit:	stinit.c
 	$(CC) $(CFLAGS) -o stinit stinit.c
 
 install: mt stinit
-	install mt $(BINDIR)
-	install -c -m 444 mt.1 $(MANDIR)/man1
-	install stinit $(SBINDIR)
-	install -c -m 444 stinit.8 $(MANDIR)/man8
+	$(INSTALL_BIN) mt $(BINDIR)
+	$(INSTALL_MAN) mt.1 $(MANDIR)/man1
+	(if [ -f $(MANDIR)/man1/mt.1.gz ] ; then \
+	  rm -f $(MANDIR)/man1/mt.1.gz; gzip $(MANDIR)/man1/mt.1; fi)
+	$(INSTALL_BIN) stinit $(SBINDIR)
+	$(INSTALL_MAN) stinit.8 $(MANDIR)/man8
+	(if [ -f $(MANDIR)/man8/stinit.8.gz ] ; then \
+	  rm -f $(MANDIR)/man8/stinit.8.gz; gzip $(MANDIR)/man8/stinit.8; fi)
+
+install-strip:
+	@$(MAKE) install INSTALL_STRIP_OPT=-s
 
 dist:	clean
 	(mydir=`basename \`pwd\``;\

@@ -1,3 +1,23 @@
+mt-st (0.8-1) unstable; urgency=low
+
+  * New upstream version.
+  * Updated copyright to specify both copyrights and licensing terms.
+  * Dropped the .lsm from mt-st.docs, it's redundant.
+
+ -- Philippe Troin <phil@fifi.org>  Wed, 14 Apr 2004 16:20:38 -0700
+
+mt-st (0.7-3) unstable; urgency=low
+
+  * Run update-modules for purge, not remove in postrm; closes: #145646.
+  * Update debian/rules with the new rules for DEB_BUILD_OPTIONS (noopt).
+  * Now compliant with Standards-Version 3.6.1.0.
+  * Applied a patch from upstream to fix a bug when stinit fails to
+    initialize the second of two identical drives.
+  * Changed build-depends on debhelper for v 3.0.0 instead of 2.2.0.
+  * Removed debian/mt-st.conffiles since debhelper does it for us.
+
+ -- Philippe Troin <phil@fifi.org>  Fri, 12 Mar 2004 17:14:20 -0800
+
 mt-st (0.7-2) unstable; urgency=low
 
   * Allow stinit to detect tapes when /dev/tape<n> does not match the st
@@ -56,3 +76,7 @@ mt-st (0.6-1) unstable; urgency=low
   * New package; closes: #83810.
 
  -- Philippe Troin <phil@fifi.org>  Sat, 27 Jan 2001 18:30:45 -0800
+    
+LocalWords:  mt postrm stinit Troin debian Nov debhelper DEB orig Jul devfs Apr
+LocalWords:  stat ing nst noopt lsm docs
+  

@@ -2,8 +2,8 @@ Source: mt-st
 Section: admin
 Priority: extra
 Maintainer: Philippe Troin <phil@fifi.org>
-Build-Depends: debhelper (>= 2.2.0)
-Standards-Version: 3.5.5.0
+Build-Depends: debhelper (>= 3.0.0)
+Standards-Version: 3.6.1.0
 
 Package: mt-st
 Architecture: any

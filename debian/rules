@@ -1,6 +1,6 @@
 #!/usr/bin/make -f
 # Debian rules file for mt-st.
-# Copyright (C) 2001 Philippe Troin <phil@fifi.org>
+# Copyright (C) 2001, 2004 Philippe Troin <phil@fifi.org>
 # Based on:
 #   Sample debian/rules that uses debhelper.
 #   GPL copyright 1997 to 1999 by Joey Hess.
@@ -11,14 +11,16 @@
 # This is the debhelper compatability version to use.
 export DH_COMPAT=3
 
-DEBCFLAGS:=-O2
+DEBCFLAGS:=-g
 WGET=wget
-ifneq (,$(findstring debug,$(DEB_BUILD_OPTIONS)))
-DEBCFLAGS += -g
+ifneq (,$(findstring noopt,$(DEB_BUILD_OPTIONS)))
+  DEBCFLAGS+=-O0
+else
+  DEBCFLAGS+=-O2
 endif
 
 DEBVERSION:=$(shell head -1 debian/changelog \
-	            | sed -e 's/^[^(]*(\([^)]*\)).*/\1/')
+		    | sed -e 's/^[^(]*(\([^)]*\)).*/\1/')
 UPVERSION:=$(shell echo $(DEBVERSION) | sed -e 's/-[0-9.]*$$//')
 
 build: build-stamp
@@ -45,7 +47,7 @@ install: build
 	dh_installdirs
 
 	install -d debian/tmp/sbin debian/tmp/bin debian/tmp/etc \
-		debian/tmp/usr/share/man/man1 debian/tmp/usr/share/man/man8 
+		debian/tmp/usr/share/man/man1 debian/tmp/usr/share/man/man8
 	make install SBINDIR=`pwd`/debian/tmp/sbin \
 		BINDIR=`pwd`/debian/tmp/bin \
 		MANDIR=`pwd`/debian/tmp/usr/share/man
