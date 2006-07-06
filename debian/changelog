@@ -1,3 +1,17 @@
+mt-st (0.8-2) unstable; urgency=low
+
+  * QA Upload
+  * Set Maintainer to QA Group (Orphaned, #374122)
+  * Fix short package description (Closes: #374877) 
+  * Bump up compat level, depend on at least dh 4.0.0
+  * Prefer using invoke-rc.d instead of directly calling the init 
+    script in postinst.
+  * Call update-modules only if command exists, otherwise package 
+    fails to install on module-less kernels (Closes: #271230)
+  * Conforms to latest Standards Version
+
+ -- Michael Ablassmeier <abi@debian.org>  Thu,  6 Jul 2006 11:11:04 +0200
+
 mt-st (0.8-1) unstable; urgency=low
 
   * New upstream version.

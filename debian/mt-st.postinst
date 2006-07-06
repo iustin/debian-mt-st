@@ -7,7 +7,12 @@ if [ "$1" = configure ]; then
       --slave \
 	/usr/share/man/man1/mt.1.gz mt.1.gz /usr/share/man/man1/mt-st.1.gz
     update-rc.d mt-st start 30 S . > /dev/null
-    update-modules
-    /etc/init.d/mt-st reload
+    command -v update-modules >/dev/null 2>&1 && update-modules
+
+  	if which invoke-rc.d >/dev/null 2>&1; then
+   		invoke-rc.d mt-st reload 
+   	else
+    	/etc/init.d/mt-st reload
+   	fi
 fi
 

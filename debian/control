@@ -1,14 +1,14 @@
 Source: mt-st
 Section: admin
 Priority: extra
-Maintainer: Philippe Troin <phil@fifi.org>
-Build-Depends: debhelper (>= 3.0.0)
-Standards-Version: 3.6.1.0
+Maintainer: Debian QA Group <packages@qa.debian.org>
+Build-Depends: debhelper (>= 4.0.0)
+Standards-Version: 3.7.2
 
 Package: mt-st
 Architecture: any
 Depends: ${shlibs:Depends}
-Description: Linux SCSI tape driver aware magnetic tape control (aka. mt)
+Description: Linux SCSI tape driver aware magnetic tape control (aka mt)
  Mt-st contains a version of "mt" that is aware of Linux's SCSI tape
  driver. Mt-st is able to set some esoteric control flags like tape partitions.
  .
