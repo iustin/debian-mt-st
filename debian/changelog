@@ -1,3 +1,19 @@
+mt-st (0.9b-1) unstable; urgency=low
+
+  * Take over the orphaned package. Closes: #374122.
+  * New upstream version, closes: #294646.
+    * Copy SG 3.x protocol definitions from the (2.6-)kernel scsi/sg.h
+      header. The stinit code provides a fallback, so this is safe
+      when running on kernels < 2.6.
+    * Introduce a new build-dependency on linux-kernel-headers for
+      the copied kernel header.
+  * Supply modprobe.d/ snippet in analogy to the already existing
+    modutils config file. Closes: #251114.
+  * Bump debhelper to version 5, clean up package build process.
+  * Remove -g from the compiler options.
+
+ -- Jan Christoph Nordholz <hesso@pool.math.tu-berlin.de>  Sun,  9 Jul 2006 02:47:08 +0200
+
 mt-st (0.8-2) unstable; urgency=low
 
   * QA Upload
@@ -90,7 +106,3 @@ mt-st (0.6-1) unstable; urgency=low
   * New package; closes: #83810.
 
  -- Philippe Troin <phil@fifi.org>  Sat, 27 Jan 2001 18:30:45 -0800
-    
-LocalWords:  mt postrm stinit Troin debian Nov debhelper DEB orig Jul devfs Apr
-LocalWords:  stat ing nst noopt lsm docs
-  

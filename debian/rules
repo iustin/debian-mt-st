@@ -1,17 +1,15 @@
 #!/usr/bin/make -f
 # Debian rules file for mt-st.
+# Copyright (C) 2006 Jan Christoph Nordholz <hesso@pool.math.tu-berlin.de>
 # Copyright (C) 2001, 2004 Philippe Troin <phil@fifi.org>
 # Based on:
 #   Sample debian/rules that uses debhelper.
 #   GPL copyright 1997 to 1999 by Joey Hess.
 
-# Uncomment this to turn on verbose mode.
 #export DH_VERBOSE=1
+#export DH_COMPAT=5
 
-# This is the debhelper compatability version to use.
-export DH_COMPAT=4
-
-DEBCFLAGS:=-g
+#DEBCFLAGS:=-g
 WGET=wget
 ifneq (,$(findstring noopt,$(DEB_BUILD_OPTIONS)))
   DEBCFLAGS+=-O0
@@ -21,23 +19,18 @@ endif
 
 DEBVERSION:=$(shell head -1 debian/changelog \
 		    | sed -e 's/^[^(]*(\([^)]*\)).*/\1/')
-UPVERSION:=$(shell echo $(DEBVERSION) | sed -e 's/-[0-9.]*$$//')
+UPVERSION:=$(shell echo $(DEBVERSION) | sed -e 's/-.*$$//')
 
 build: build-stamp
 build-stamp:
 	dh_testdir
-
 	make CFLAGS="$(DEBCFLAGS)"
-
 	touch build-stamp
 
 clean:
 	dh_testdir
-
 	rm -f build-stamp
-
 	-make clean
-
 	dh_clean
 
 install: build
@@ -46,25 +39,21 @@ install: build
 	dh_clean -k
 	dh_installdirs
 
-	install -d debian/tmp/sbin debian/tmp/bin debian/tmp/etc \
-		debian/tmp/usr/share/man/man1 debian/tmp/usr/share/man/man8
-	make install SBINDIR=`pwd`/debian/tmp/sbin \
-		BINDIR=`pwd`/debian/tmp/bin \
-		MANDIR=`pwd`/debian/tmp/usr/share/man
-	cp debian/stinit.def debian/tmp/etc/
-	mv debian/tmp/bin/mt debian/tmp/bin/mt-st
-	mv debian/tmp/usr/share/man/man1/mt.1 \
-	   debian/tmp/usr/share/man/man1/mt-st.1
+	install -d debian/mt-st/sbin debian/mt-st/bin debian/mt-st/etc \
+		debian/mt-st/usr/share/man/man1 debian/mt-st/usr/share/man/man8
+	make install SBINDIR=debian/mt-st/sbin \
+		BINDIR=debian/mt-st/bin \
+		MANDIR=debian/mt-st/usr/share/man
+	cp debian/stinit.def debian/mt-st/etc/
+	mv debian/mt-st/bin/mt debian/mt-st/bin/mt-st
+	mv debian/mt-st/usr/share/man/man1/mt.1 \
+	   debian/mt-st/usr/share/man/man1/mt-st.1
 
-# Build architecture-independent files here.
 binary-indep: build install
-# We have nothing to do by default.
 
-# Build architecture-dependent files here.
 binary-arch: build install
 	dh_testdir
 	dh_testroot
-	dh_movefiles
 	dh_installdocs
 	dh_installexamples stinit.def.examples
 	dh_installinit -n
@@ -81,7 +70,6 @@ binary-arch: build install
 	dh_builddeb
 
 binary: binary-indep binary-arch
-	test "$$(find debian/tmp ! -type d)" = ""
 
 print-version:
 	@@echo "Debian version:          $(DEBVERSION)"

@@ -12,7 +12,7 @@ if [ "$1" = configure ]; then
   	if which invoke-rc.d >/dev/null 2>&1; then
    		invoke-rc.d mt-st reload 
    	else
-    	/etc/init.d/mt-st reload
+    		/etc/init.d/mt-st reload
    	fi
 fi
 
