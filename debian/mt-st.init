@@ -23,7 +23,17 @@ case "$1" in
 	    stinit || exit $?
 	fi
 	;;
-    modload|reload|restart|force-reload)
+    modload)
+	# modload may be called with a second argument (from udev), so just
+	# pass it on to stinit if it exists
+	if [ -n "$2" ]; then
+		stinit "$2"
+	else
+		stinit
+	fi
+	exit $?
+	;;
+    reload|restart|force-reload)
         stinit || exit $?
         ;;
     stop)

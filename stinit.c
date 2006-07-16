@@ -571,7 +571,7 @@ tapenum(char *name)
 	return dev;
     }
     else { /* Search from the device directories */
-	for (dvd=devdirs; dvd->dir != NULL; dvd++) {
+	for (dvd=devdirs; *(dvd->dir); dvd++) {
 	    dn = dvd->dir;
 	    if ((dirp = opendir(dn)) == NULL)
 	      continue;

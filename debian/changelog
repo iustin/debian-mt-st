@@ -1,3 +1,18 @@
+mt-st (0.9b-2) unstable; urgency=low
+
+  * linux-kernel-headers was meant to be a _build_-dependency. Sorry.
+    Adjust dependencies, closes: #378391.
+  * Introduce udev rules to augment the list of scripts that may
+    be triggered by module load/unload and device insertion;
+    thanks to Alex Owen. Closes: #251114.
+  * Entrust most of the installation/removal package scripts' content
+    to debhelper.
+  * Update upstream hostname in debian/copyright in order to match
+    upstream's license file.
+  * Include a debian/watch file.
+
+ -- Jan Christoph Nordholz <hesso@pool.math.tu-berlin.de>  Mon, 17 Jul 2006 00:58:55 +0200
+
 mt-st (0.9b-1) unstable; urgency=low
 
   * Take over the orphaned package. Closes: #374122.

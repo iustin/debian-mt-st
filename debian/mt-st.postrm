@@ -1,9 +1,0 @@
-#!/bin/sh -eu
-
-#DEBHELPER#
-
-if [ "$1" = purge ]
-then
-    update-rc.d mt-st remove >/dev/null
-    command -v update-modules >/dev/null 2>&1 && update-modules
-fi
