@@ -1,4 +1,14 @@
 #!/bin/sh
+### BEGIN INIT INFO
+# Provides:          mt-st
+# Required-Start:    $local_fs
+# Required-Stop:
+# Default-Start:     S
+# Default-Stop:
+# Short-Description: tape device initialization
+# Description:       tape device initialization
+#                    (calls stinit to set device parameters)
+### END INIT INFO
 
 PATH=/usr/sbin:/sbin:/usr/bin:/bin
 export PATH

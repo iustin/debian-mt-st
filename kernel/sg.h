@@ -1,4 +1,4 @@
-#include <linux/compiler.h>
+#define __user
 
 /*
    This is a partial copy of a header from the linux kernel source tree,
