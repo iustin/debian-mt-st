@@ -216,7 +216,6 @@ static struct densities {
     {0x40, "DLT1 40 GB, or Ultrium"},
     {0x41, "DLT 40GB, or Ultrium2"},
     {0x42, "LTO-2"},
-    {0x44, "LTO-3"},
     {0x45, "QIC-3095-MC (TR-4)"},
     {0x47, "TR-5"},
     {0x80, "DLT 15GB uncomp. or Ecrix"},

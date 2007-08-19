@@ -1,3 +1,14 @@
+mt-st (0.9b-5) unstable; urgency=low
+
+  * Introduce dpatch.
+  * Fix an off-by-one error when reporting mode numbers. Closes: #437259.
+    Thanks to Joerg Sommrey for noticing!
+  * Prevent upstream from stripping the binaries. Closes: #437588.
+  * Do not ignore errors from 'make clean' (upstream only does one rm -f
+    there, so there's nothing to ignore anyway).
+
+ -- Jan Christoph Nordholz <hesso@pool.math.tu-berlin.de>  Mon, 20 Aug 2007 01:12:09 +0200
+
 mt-st (0.9b-4) unstable; urgency=medium
 
   * Fix #include statements to accommodate the linux-kernel-headers /

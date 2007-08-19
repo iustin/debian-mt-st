@@ -8,7 +8,7 @@ all:	mt stinit
 mt:	mt.c
 	$(CC) $(CFLAGS) -o mt mt.c
 
-stinit:	stinit.c kernel/sg.h
+stinit:	stinit.c
 	$(CC) $(CFLAGS) -o stinit stinit.c
 
 install: mt stinit

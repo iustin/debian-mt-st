@@ -10,7 +10,7 @@
 
 #include <linux/types.h>
 #include <linux/ioctl.h>
-#include "qic117.h"
+#include <linux/qic117.h>
 
 /*
  * Structures and definitions for mag tape io control commands

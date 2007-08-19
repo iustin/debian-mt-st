@@ -20,8 +20,7 @@
 #include <sys/ioctl.h>
 #include <sys/sysmacros.h>
 #include <linux/major.h>
-
-#include "kernel/sg.h"
+#include <scsi/sg.h>
 
 #include "mtio.h"
 
@@ -522,10 +521,10 @@ do_inquiry(char *tname, char *company, char *product, char *rev, int print_non_f
 	}
 	if (result) {
 	    close(fn);
-	    sprintf((char *)buffer,
+	    sprintf(buffer,
 		    "The SCSI INQUIRY for device '%s' failed (power off?)",
 		    tname);
-	    perror((char *)buffer);
+	    perror(buffer);
 	    return FALSE;
 	}
     }
@@ -571,7 +570,7 @@ tapenum(char *name)
 	return dev;
     }
     else { /* Search from the device directories */
-	for (dvd=devdirs; *(dvd->dir); dvd++) {
+	for (dvd=devdirs; dvd->dir != NULL; dvd++) {
 	    dn = dvd->dir;
 	    if ((dirp = opendir(dn)) == NULL)
 	      continue;

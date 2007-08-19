@@ -1,0 +1,17 @@
+#! /bin/sh /usr/share/dpatch/dpatch-run
+## 14mode_numbers.dpatch by <hesso@pool.math.tu-berlin.de>
+##
+## DP: Fix a trivial (and cosmetical) off-by-one error.
+
+@DPATCH@
+--- mt-st-0.9b.orig/stinit.c	2007-08-20 01:36:47.000000000 +0200
++++ mt-st-0.9b/stinit.c	2007-08-20 01:37:00.000000000 +0200
+@@ -853,7 +853,7 @@
+     }
+     if (verbose > 1)
+ 	for (i=0; i < NBR_MODES; i++)
+-	    printf("Mode %d, name '%s'\n", i, fnames[i]);
++	    printf("Mode %d, name '%s'\n", i+1, fnames[i]);
+ 
+     tname = fnames[0];
+     if (!do_inquiry(tname, company, product, rev, print_non_found)) {

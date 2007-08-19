@@ -1,15 +1,10 @@
 #!/usr/bin/make -f
-# Debian rules file for mt-st.
-# Copyright (C) 2006 Jan Christoph Nordholz <hesso@pool.math.tu-berlin.de>
-# Copyright (C) 2001, 2004 Philippe Troin <phil@fifi.org>
+# Copyright (C) 2006-2007 Jan Christoph Nordholz <hesso@pool.math.tu-berlin.de>
+# Copyright (C) 2001,2004 Philippe Troin <phil@fifi.org>
 # Based on:
 #   Sample debian/rules that uses debhelper.
 #   GPL copyright 1997 to 1999 by Joey Hess.
 
-#export DH_VERBOSE=1
-#export DH_COMPAT=5
-
-#DEBCFLAGS:=-g
 WGET=wget
 ifneq (,$(findstring noopt,$(DEB_BUILD_OPTIONS)))
   DEBCFLAGS+=-O0
@@ -24,13 +19,15 @@ UPVERSION:=$(shell echo $(DEBVERSION) | sed -e 's/-.*$$//')
 build: build-stamp
 build-stamp:
 	dh_testdir
-	make CFLAGS="$(DEBCFLAGS)"
+	dpatch apply-all
+	make CFLAGS="-W -Wall -Wno-unused-parameter $(DEBCFLAGS)"
 	touch build-stamp
 
 clean:
 	dh_testdir
 	rm -f build-stamp
-	-make clean
+	make clean
+	dpatch deapply-all
 	dh_clean
 
 install: build
