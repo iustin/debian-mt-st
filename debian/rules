@@ -75,7 +75,7 @@ print-version:
 
 get-orig-source:
 	$(WGET) -O mt-st_$(UPVERSION).orig.tar.gz \
-	  ftp://sunsite.unc.edu/pub/Linux/system/backup/mt-st-$(UPVERSION).tar.gz
+	  ftp://ftp.ibiblio.org/pub/linux/system/backup/mt-st-$(UPVERSION).tar.gz
 
 .PHONY: build clean binary-indep binary-arch binary install print-version \
 	get-orig-source

@@ -1,3 +1,12 @@
+mt-st (0.9b-6) unstable; urgency=low
+
+  * Bump Standards version to 3.7.3 (no changes) and
+    debhelper to v6.
+  * Drop update-modules support. Closes: #440700.
+  * Reformat and clarify copyright file.
+
+ -- Jan Christoph Nordholz <hesso@pool.math.tu-berlin.de>  Fri, 11 Apr 2008 22:47:32 +0200
+
 mt-st (0.9b-5) unstable; urgency=low
 
   * Introduce dpatch.
