@@ -1,3 +1,12 @@
+mt-st (1.1-1) unstable; urgency=low
+
+  * New upstream version.
+  * Patches 10,12,14 have been applied upstream, 11 is obsolete;
+    dropped.
+  * New patch 15 to fix a couple of gcc warnings.
+
+ -- Jan Christoph Nordholz <hesso@pool.math.tu-berlin.de>  Tue, 27 May 2008 15:19:12 +0200
+
 mt-st (0.9b-6) unstable; urgency=low
 
   * Bump Standards version to 3.7.3 (no changes) and
