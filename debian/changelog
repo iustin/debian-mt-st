@@ -1,3 +1,14 @@
+mt-st (1.1-3) unstable; urgency=low
+
+  * Document that udev has invalidated both glibc and kernel
+    documentation by changing the /dev/tape symlink into a
+    directory. Talk about backwards-compatible changes.
+    As there's no sensible default left, this is all I can do.
+    Closes: #499152.
+  * Minor packaging cleanup changes.
+
+ -- Jan Christoph Nordholz <hesso@pool.math.tu-berlin.de>  Sun, 01 Mar 2009 16:36:22 +0100
+
 mt-st (1.1-2) unstable; urgency=low
 
   * Update debian/copyright.
