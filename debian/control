@@ -2,8 +2,8 @@ Source: mt-st
 Section: admin
 Priority: extra
 Maintainer: Jan Christoph Nordholz <hesso@pool.math.tu-berlin.de>
-Build-Depends: debhelper (>= 7), dpatch
-Standards-Version: 3.8.0
+Build-Depends: debhelper (>= 7.2.2), dpatch
+Standards-Version: 3.8.1
 
 Package: mt-st
 Architecture: any

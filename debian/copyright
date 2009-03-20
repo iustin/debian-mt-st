@@ -1,12 +1,16 @@
 This is the Debian packaged version of "mt-st" as found on:
   ftp://ftp.ibiblio.org/pub/linux/system/backup/
 
-Copyright for mt-st source (except qic117.h):
+Copyright for mt-st source (except qic117.h and mtio.h):
     Copyright (C) 1996-2008 Kai Mäkisara <Kai.Makisara@kolumbus.fi>
 
 Copyright for qic117.h:
     Copyright (C) 1993-1996 Bas Laarhoven,
               (C) 1997      Claus-Justus Heine.
+
+Copyright for mtio.h (modified copy of <sys/mtio.h>):
+    Copyright (C) 1996-1997 Free Software Foundation, Inc.
+    Copyright (C) 2007      Kai Mäkisara <Kai.Makisara@kolumbus.fi>
 
 License:
     This program is free software; you can redistribute it and/or modify
@@ -25,9 +29,9 @@ License:
 
 
 Packaging Copyright:
-    Copyright (C) 2001, 2004 Philippe Troin <phil@fifi.org>
-                  2006       Jan Christoph Nordholz
-                             <hesso@pool.math.tu-berlin.de>
+    Copyright (C) 2001,2004 Philippe Troin <phil@fifi.org>
+                  2006-2008 Jan Christoph Nordholz
+                            <hesso@pool.math.tu-berlin.de>
 
 Packaging License:
     GNU General Public License version 2.
