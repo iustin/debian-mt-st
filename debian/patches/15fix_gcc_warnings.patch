@@ -1,12 +1,10 @@
-#! /bin/sh /usr/share/dpatch/dpatch-run
 ## 15fix_gcc_warnings.dpatch by  <hesso@pool.math.tu-berlin.de>
 ##
 ## DP: Get rid of all those gcc warnings.
 ## DP: (stinit.c hunk) buflen is positive in all cases.
 
-@DPATCH@
---- mt-st-1.1.orig/mt.c	2008-04-27 18:49:00.000000000 +0200
-+++ mt-st-1.1/mt.c	2008-05-24 19:25:04.000000000 +0200
+--- a/mt.c
++++ b/mt.c
 @@ -164,7 +164,7 @@
      ET_ONLINE },
      { "stshowopt",	0,         do_show_options, 0,  FD_RDONLY, ONE_ARG,
@@ -65,8 +63,8 @@
  
      printf("Some SCSI tape density codes:\ncode   explanation                   code   explanation\n");
      offset = (NBR_DENSITIES + 1) / 2;
---- mt-st-1.1.orig/stinit.c	2008-04-27 13:24:16.000000000 +0200
-+++ mt-st-1.1/stinit.c	2009-03-01 16:43:34.022415177 +0100
+--- a/stinit.c
++++ b/stinit.c
 @@ -164,7 +164,7 @@
  		if (buf == NULL)
  		    buf = strdup(argp);

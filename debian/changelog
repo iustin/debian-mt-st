@@ -1,3 +1,16 @@
+mt-st (1.1-5) unstable; urgency=low
+
+  * QA upload.
+  * Set Maintainer to Debian QA Group <packages@qa.debian.org> (cf. #698986). 
+  * Update standards version to 3.9.4 (no changes).
+  * Switch to dh.
+  * Rebuilding with a newer debhelper moves the udev rule to /lib/udev.
+    Closes: #622566.
+  * Support stshowoptions command. Closes: #650236. 
+  * Don't show warning for kernels newer than 2.6. 
+
+ -- Ivo De Decker <ivo.dedecker@ugent.be>  Sat, 01 Jun 2013 22:52:07 +0200
+
 mt-st (1.1-4) unstable; urgency=low
 
   * Add ".conf" suffix to modprobe.d snippet. Closes: #518245.

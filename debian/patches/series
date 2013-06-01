@@ -1,0 +1,4 @@
+10makefile_flags.patch
+15fix_gcc_warnings.patch
+20showoptions.patch
+25kernel_newer_than_2.6.patch
