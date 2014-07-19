@@ -1,3 +1,19 @@
+mt-st (1.1-6) unstable; urgency=medium
+
+  * Adopt package (Closes: #698986)
+  * Import packaging into git, so add Vcs-* control fields
+  * Add Homepage control field (Closes: #739693)
+  * Add patch to note that erase is a 'full' erase (Closes: #739694)
+  * Add man page patch regarding the mtio.h header file (Closes: #739694)
+  * Fix description to no longer say it diverts mt-gnu.
+    Thanks to Ben Harris for noticing! (Closes: #727112)
+  * Bump Standards-Version to 3.9.5 (no changes needed)
+  * Improve hardening of the package
+  * Source /lib/lsb/init-functions in init script (should make the package
+    work better with systemd)
+
+ -- Iustin Pop <iustin@debian.org>  Sat, 19 Jul 2014 15:10:05 +0200
+
 mt-st (1.1-5) unstable; urgency=low
 
   * QA upload.
