@@ -1,6 +1,6 @@
-10makefile_flags.patch
-15fix_gcc_warnings.patch
-20showoptions.patch
-25kernel_newer_than_2.6.patch
-30man-page-erase.patch
-35man-include-file.patch
+10-makefile_flags.patch
+15-fix_gcc_warnings.patch
+20-showoptions.patch
+25-kernel_newer_than_2.6.patch
+30-man-page-erase.patch
+35-man-include-file.patch
