@@ -10,6 +10,8 @@
 #                    (calls stinit to set device parameters)
 ### END INIT INFO
 
+. /lib/lsb/init-functions
+
 PATH=/usr/sbin:/sbin:/usr/bin:/bin
 export PATH
 
