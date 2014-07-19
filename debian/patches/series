@@ -3,3 +3,4 @@
 20showoptions.patch
 25kernel_newer_than_2.6.patch
 30man-page-erase.patch
+35man-include-file.patch
