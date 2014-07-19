@@ -1,0 +1,18 @@
+Author: Iustin Pop <iustin@debian.org>
+Description: Patch Makefile in order to pass preprocessor flags as well
+ This allows better hardening of the binary.
+--- a/Makefile
++++ b/Makefile
+@@ -9,10 +9,10 @@
+ all:	mt stinit
+ 
+ mt:	mt.c
+-	$(CC) $(CFLAGS) $(LDFLAGS) -o mt mt.c
++	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o mt mt.c
+ 
+ stinit:	stinit.c
+-	$(CC) $(CFLAGS) $(LDFLAGS) -o stinit stinit.c
++	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o stinit stinit.c
+ 
+ install: mt stinit
+ 	install -s mt $(MTDIR)
