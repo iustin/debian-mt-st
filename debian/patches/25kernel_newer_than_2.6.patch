@@ -5,7 +5,7 @@ Last-Update: 2013-06-01
 
 --- a/mt.c
 +++ b/mt.c
-@@ -712,7 +712,8 @@
+@@ -714,7 +714,8 @@
  	return 2;
      }
      sscanf(uts.release, "%d.%d.%d", &i, &tapeno, &tapemode);
