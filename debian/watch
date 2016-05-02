@@ -1,4 +1,7 @@
-version=3
-# note tags are named mt-st-vxxx, hence the custom regex
-opts=filenamemangle=s/.+\/v?(\d\S*)\.tar\.gz/<project>-$1\.tar\.gz/ \
-  https://github.com/iustin/mt-st/releases .*/mt-st-v?(\d\S*)\.tar\.gz
+version=4
+# note tags are named mt-st-$ver, hence the custom regex, and that
+# there's no need for filename mangle since upstream publishes
+# properly-named tarballs.
+opts=pgpsigurlmangle=s/$/.asc/ \
+  https://github.com/iustin/mt-st/releases \
+  /download/mt-st-(?:[\d\.]+?)/mt-st-v?(\d\S*)\.tar\.gz
