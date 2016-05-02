@@ -1,2 +1,4 @@
 version=3
-ftp://ftp.ibiblio.org/pub/linux/system/backup/mt-st-(.*).tar.gz
+# note tags are named mt-st-vxxx, hence the custom regex
+opts=filenamemangle=s/.+\/v?(\d\S*)\.tar\.gz/<project>-$1\.tar\.gz/ \
+  https://github.com/iustin/mt-st/releases .*/mt-st-v?(\d\S*)\.tar\.gz
