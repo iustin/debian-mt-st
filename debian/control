@@ -9,7 +9,7 @@ Vcs-Git: https://anonscm.debian.org/git/collab-maint/mt-st.git
 Homepage: https://github.com/iustin/mt-st
 
 Package: mt-st
-Architecture: any
+Architecture: linux-any
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Description: Linux SCSI tape driver aware magnetic tape control (aka mt)
  Mt-st contains a version of "mt" that is aware of Linux's SCSI tape
