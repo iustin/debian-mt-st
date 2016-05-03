@@ -4,8 +4,8 @@ Priority: extra
 Maintainer: Iustin Pop <iustin@debian.org>
 Build-Depends: debhelper (>= 9)
 Standards-Version: 3.9.5
-Vcs-Browser: http://anonscm.debian.org/gitweb/?p=collab-maint/mt-st.git
-Vcs-Git: git://anonscm.debian.org/collab-maint/mt-st.git
+Vcs-Browser: https://anonscm.debian.org/git/collab-maint/mt-st.git
+Vcs-Git: https://anonscm.debian.org/git/collab-maint/mt-st.git
 Homepage: https://github.com/iustin/mt-st
 
 Package: mt-st
