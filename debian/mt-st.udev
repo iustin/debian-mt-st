@@ -1,3 +1,3 @@
 # Use stinit to set default parameters on st device creation
-KERNEL=="st[0-9]",       RUN+="/etc/init.d/mt-st modload %n"
-KERNEL=="st[0-9]*[0-9]", RUN+="/etc/init.d/mt-st modload %n"
+KERNEL=="st[0-9]",       RUN+="/sbin/stinit %n"
+KERNEL=="st[0-9]*[0-9]", RUN+="/sbin/stinit %n"
