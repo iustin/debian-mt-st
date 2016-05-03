@@ -4,11 +4,9 @@
 	supports several commands designed for use with the Linux SCSI
 	tape drive.
 
-	Maintained by Kai Mäkisara (email Kai.Makisara@kolumbus.fi)
-	Copyright by Kai Mäkisara, 1998 - 2008. The program may be distributed
-	according to the GNU Public License
-
-	Last Modified: Sun Apr 27 19:49:00 2008 by kai.makisara
+	Maintained by Iustin Pop (iustin@k1024.org).
+	Copyright by Kai MÃ¤kisara, 1998 - 2008. The program may be distributed
+	according to the GNU Public License.
 */
 
 #include <stdio.h>
@@ -24,12 +22,11 @@
 #include <sys/utsname.h>
 
 #include "mtio.h"
+#include "version.h"
 
 #ifndef DEFTAPE
 #define DEFTAPE "/dev/tape"     /* default tape device */
 #endif /* DEFTAPE */
-
-#define VERSION "1.1"
 
 typedef int (* cmdfunc)(/* int, struct cmdef_tr *, int, char ** */);
 
@@ -164,7 +161,9 @@ static cmdef_tr cmds[] = {
     ET_ONLINE },
     { "stshowopt",	0,         do_show_options, 0,  FD_RDONLY, ONE_ARG,
     0 },
-    { NULL, 0, 0, 0 }
+    { "stshowoptions",	0,         do_show_options, 0,  FD_RDONLY, ONE_ARG,
+    0 },
+    { NULL, 0, 0, 0, 0, 0, 0 }
 };
 
 
@@ -225,8 +224,15 @@ static struct densities {
     {0x45, "QIC-3095-MC (TR-4)"},
     {0x46, "LTO-4"},
     {0x47, "DDS-5 or TR-5"},
+    {0x48, "SDLT220"},
+    {0x49, "SDLT320"},
+    {0x4a, "SDLT600, T10000A"},
+    {0x4b, "T10000B"},
     {0x51, "IBM 3592 J1A"},
     {0x52, "IBM 3592 E05"},
+    {0x58, "LTO-5"},
+    {0x5a, "LTO-6"},
+    {0x5c, "LTO-7"},
     {0x80, "DLT 15GB uncomp. or Ecrix"},
     {0x81, "DLT 15GB compressed"},
     {0x82, "DLT 20GB uncompressed"},
@@ -269,7 +275,8 @@ static struct booleans {
 #endif
     {"sili",	      MT_ST_SILI,	   "enable SILI for variable block mode"},
     {"cleaning",      MT_ST_SET_CLN,	   "set the cleaning bit location and mask"},
-    {NULL, 0}};
+    {NULL, 0, NULL}
+};
 
 static char *tape_name;   /* The tape name for messages */
 
@@ -277,7 +284,8 @@ static char *tape_name;   /* The tape name for messages */
 	int
 main(int argc, char **argv)
 {
-    int mtfd, cmd_code, i, argn, len, oflags;
+    int mtfd, i, argn, oflags;
+    unsigned int len;
     char *cmdstr;
     cmdef_tr *comp, *comp2;
 
@@ -315,8 +323,17 @@ main(int argc, char **argv)
 	else
 	    break;
 
-    if (tape_name == NULL && (tape_name = getenv("TAPE")) == NULL)
+    if (tape_name == NULL && (tape_name = getenv("TAPE")) == NULL) {
+	struct stat stbuf;
+
 	tape_name = DEFTAPE;
+	if (!stat(tape_name, &stbuf) &&
+	    !S_ISCHR(stbuf.st_mode)) {
+	    fprintf(stderr, "The default '%s' is not a character device.\n\n", tape_name);
+	    usage(1);
+	    exit(1);
+	}
+    }
        
     if (argn >= argc ) {
 	usage(0);
@@ -348,7 +365,6 @@ main(int argc, char **argv)
 		comp->cmd_name);
 	exit(1);
     }
-    cmd_code = comp->cmd_code;
 
     if (comp->cmd_fdtype != NO_FD) {
 	oflags = comp->cmd_fdtype == FD_RDONLY ? O_RDONLY : O_RDWR;
@@ -474,7 +490,8 @@ do_drvbuffer(int mtfd, cmdef_tr *cmd, int argc, char **argv)
 	static int
 do_options(int mtfd, cmdef_tr *cmd, int argc, char **argv)
 {
-    int i, an, len;
+    int i, an;
+    unsigned int len;
     struct mtop mt_com;
 
     mt_com.mt_op = MTSETDRVBUFFER;
@@ -594,7 +611,8 @@ do_asf(int mtfd, cmdef_tr *cmd, int argc, char **argv)
 do_status(int mtfd, cmdef_tr *cmd, int argc, char **argv)
 {
     struct mtget status;
-    int dens, i;
+    int dens;
+    unsigned int i;
     char *type, *density;
 
     if (ioctl(mtfd, MTIOCGET, (char *)&status) < 0) {
@@ -753,7 +771,7 @@ static int do_show_options(int mtfd, cmdef_tr *cmd, int argc, char **argv)
 	static int
 print_densities(int fd, cmdef_tr *cmd, int argc, char **argv)
 {
-    int i, offset;
+    unsigned int i, offset;
 
     printf("Some SCSI tape density codes:\ncode   explanation                   code   explanation\n");
     offset = (NBR_DENSITIES + 1) / 2;

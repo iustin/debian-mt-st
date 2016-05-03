@@ -1,11 +1,11 @@
 /* This program initializes Linux SCSI tape drives using the
    inquiry data from the devices and a text database.
 
-   Copyright 1996-2008 by Kai Mäkisara (email Kai.Makisara@kolumbus.fi)
+   Maintained by Iustin Pop (iustin@k1024.org).
+   Copyright 1996-2008 by Kai MÃ¤kisara (Kai.Makisara@kolumbus.fi).
    Distribution of this program is allowed according to the
    GNU Public Licence.
 
-   Last modified: Sun Apr 27 14:24:16 2008 by kai.makisara
 */
 
 #include <stdio.h>
@@ -23,14 +23,13 @@
 #include <scsi/sg.h>
 
 #include "mtio.h"
+#include "version.h"
 
 #ifndef FALSE
 #define TRUE 1
 #define FALSE 0
 #endif
 #define SKIP_WHITE(p) for ( ; *p == ' ' || *p == '\t'; p++)
-
-#define VERSION "1.1"
 
 typedef struct _modepar_tr {
     int defined;
@@ -148,7 +147,7 @@ find_string(char *s, char *target, char *buf, int buflen)
 		else
 		    for (cp2=cp+1; isalnum(*cp2) || *cp2 == '-'; cp2++)
 			;
-		if (cp2 == '\0')
+		if (*cp2 == '\0')
 		    return NULL;
 		have_arg = TRUE;
 		argp = cp;
@@ -164,7 +163,7 @@ find_string(char *s, char *target, char *buf, int buflen)
 		if (buf == NULL)
 		    buf = strdup(argp);
 		else {
-		    if (strlen(argp) < buflen)
+		    if (strlen(argp) < (unsigned int)buflen)
 			strcpy(buf, argp);
 		    else {
 			strncpy(buf, argp, buflen);
@@ -451,9 +450,6 @@ find_pars(FILE *dbf, char *company, char *product, char *rev, devdef_tr *defs,
 
 static int sg_io_errcheck(struct sg_io_hdr *hdp)
 {
-    int status;
-
-    status = hdp->status & 0x7e;
     if ((hdp->status & 0x7e) == 0 || hdp->host_status == 0 ||
 	hdp->driver_status == 0)
 	return 0;
@@ -889,7 +885,7 @@ define_tape(int tapeno, FILE *dbf, devdef_tr *defptr, int print_non_found)
 usage(int retval)
 {
     fprintf(stderr,
-	    "Usage: stinit [-h] [-v] [-f dbname] [-p] [drivename_or_number ...]\n");
+	    "Usage: stinit [-h] [-v] [--version] [-f dbname] [-p] [-r] [drivename_or_number ...]\n");
     exit(retval);
 }
 
