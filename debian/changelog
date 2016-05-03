@@ -17,13 +17,13 @@ mt-st (1.1-6) unstable; urgency=medium
 mt-st (1.1-5) unstable; urgency=low
 
   * QA upload.
-  * Set Maintainer to Debian QA Group <packages@qa.debian.org> (cf. #698986). 
+  * Set Maintainer to Debian QA Group <packages@qa.debian.org> (cf. #698986).
   * Update standards version to 3.9.4 (no changes).
   * Switch to dh.
   * Rebuilding with a newer debhelper moves the udev rule to /lib/udev.
     Closes: #622566.
-  * Support stshowoptions command. Closes: #650236. 
-  * Don't show warning for kernels newer than 2.6. 
+  * Support stshowoptions command. Closes: #650236.
+  * Don't show warning for kernels newer than 2.6.
 
  -- Ivo De Decker <ivo.dedecker@ugent.be>  Sat, 01 Jun 2013 22:52:07 +0200
 
@@ -139,11 +139,11 @@ mt-st (0.8-2) unstable; urgency=low
 
   * QA Upload
   * Set Maintainer to QA Group (Orphaned, #374122)
-  * Fix short package description (Closes: #374877) 
+  * Fix short package description (Closes: #374877)
   * Bump up compat level, depend on at least dh 4.0.0
-  * Prefer using invoke-rc.d instead of directly calling the init 
+  * Prefer using invoke-rc.d instead of directly calling the init
     script in postinst.
-  * Call update-modules only if command exists, otherwise package 
+  * Call update-modules only if command exists, otherwise package
     fails to install on module-less kernels (Closes: #271230)
   * Conforms to latest Standards Version
 
@@ -208,7 +208,7 @@ mt-st (0.6-3) unstable; urgency=low
  -- Philippe Troin <phil@fifi.org>  Tue, 20 Feb 2001 14:38:38 -0800
 
 mt-st (0.6-2) unstable; urgency=low
- 
+
   * Avoid stat()'ing all devices to prevent loading all possible modules,
     we now stat only st* and nst* devices (at the expense of missing some
     device files, but a Debian system ought to have devices named as they
