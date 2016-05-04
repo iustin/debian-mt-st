@@ -1,0 +1,21 @@
+commit 0e217e1ae72d343679486bd0bc808aa3088e5cd5
+Author: Iustin Pop <iustin@k1024.org>
+Date:   Tue May 3 14:10:56 2016 +0200
+
+    Fix small typo in man page
+    
+    Thanks lintian!
+
+diff --git a/mt.1 b/mt.1
+index 7f2843d..36beeb4 100644
+--- a/mt.1
++++ b/mt.1
+@@ -137,7 +137,7 @@ tape when a new cartridge is inserted. The argument
+ .I count
+ can usually be omitted. Some HP changers load tape n if the
+ .I count
+-10000 + n is given (a special funtion in the Linux st driver).
++10000 + n is given (a special function in the Linux st driver).
+ .IP lock
+ (SCSI tapes) Lock the tape drive door.
+ .IP unlock
