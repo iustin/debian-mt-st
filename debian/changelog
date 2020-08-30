@@ -1,3 +1,12 @@
+mt-st (1.4-1) unstable; urgency=medium
+
+  * New upstream release (minor fixes and improvements, especially LTO-8
+    and LTO-7/M8 density codes).
+  * Install the bash completion script available in the new upstream
+    version.
+
+ -- Iustin Pop <iustin@debian.org>  Sun, 30 Aug 2020 23:08:21 +0200
+
 mt-st (1.3-2) unstable; urgency=medium
 
   * Small maintenance upload:
