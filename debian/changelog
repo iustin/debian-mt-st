@@ -1,4 +1,4 @@
-mt-st (1.4-3) UNRELEASED; urgency=medium
+mt-st (1.4-3) unstable; urgency=medium
 
   [ Debian Janitor ]
   * Remove 2 obsolete maintscript entries in 1 files.
@@ -12,7 +12,7 @@ mt-st (1.4-3) UNRELEASED; urgency=medium
   * Add a very basic autopkgtest, just to check that binaries exist and
     show the version.
 
- -- Iustin Pop <iustin@debian.org>  Mon, 23 Jan 2023 14:07:28 +0100
+ -- Iustin Pop <iustin@debian.org>  Mon, 23 Jan 2023 14:12:34 +0100
 
 mt-st (1.4-2) unstable; urgency=medium
 
