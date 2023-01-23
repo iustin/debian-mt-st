@@ -1,0 +1,6 @@
+#!/bin/sh
+
+# Just test that the binaries exist and --version works.
+
+/bin/mt-st --version
+/sbin/stinit --version

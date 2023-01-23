@@ -9,8 +9,10 @@ mt-st (1.4-3) UNRELEASED; urgency=medium
   * Bump standards version. Despite the large diff, this package is simple
     so no changes needed.
   * Stop requiring root for builds.
+  * Add a very basic autopkgtest, just to check that binaries exist and
+    show the version.
 
- -- Iustin Pop <iustin@debian.org>  Mon, 23 Jan 2023 13:53:39 +0100
+ -- Iustin Pop <iustin@debian.org>  Mon, 23 Jan 2023 14:07:28 +0100
 
 mt-st (1.4-2) unstable; urgency=medium
 
