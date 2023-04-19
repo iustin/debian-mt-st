@@ -28,7 +28,7 @@ DISTFILES = \
 	.dir-locals.el \
 	.clang-format
 
-VERSION=1.4
+VERSION=1.5
 RELEASEDIR=mt-st-$(VERSION)
 TARFILE=mt-st-$(VERSION).tar.gz
 
@@ -86,11 +86,23 @@ distcheck: dist
 	echo "$$numfiles files installed (5 expected)" && \
 	test "$$numfiles" -eq 5
 
+check: $(PROGS)
+	shelltest -DVERSION=$(VERSION) tests
+
+# This needs lcov installed, and it's useful for local testing.
+coverage: clean
+	$(MAKE) CFLAGS=-coverage
+	$(MAKE) check
+	lcov --capture --directory . --no-external --output-file coverage.info
+	genhtml coverage.info --output-directory out
+
+
 release-tag:
 	git tag -s -m 'Release version $(VERSION).' mt-st-$(VERSION)
 
 clean:
-	rm -f *~ \#*\# *.o $(PROGS) version.h
+	rm -f *~ \#*\# *.o *.gcno *.gcda coverage.info $(PROGS) version.h
+	rm -rf out
 
 reindent:
 	clang-format -i mt.c stinit.c
