@@ -1,3 +1,11 @@
+mt-st (1.6-1) unstable; urgency=medium
+
+  * New upstream minor release, adding a couple of new density codes.
+  * Note: upstream release 1.5 was broken, hence skipping it.
+  * Migrate the autopkgtest suite to the new upstream test suite.
+
+ -- Iustin Pop <iustin@debian.org>  Thu, 20 Apr 2023 00:46:01 +0200
+
 mt-st (1.4-3) unstable; urgency=medium
 
   [ Debian Janitor ]
