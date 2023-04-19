@@ -1,6 +1,20 @@
 #!/bin/sh
 
-# Just test that the binaries exist and --version works.
+# This is just running the upstream tests against the installed
+# package.
 
-/bin/mt-st --version
-/sbin/stinit --version
+set -eu
+
+# Copy tests
+echo Copying tests
+cp -a tests stinit.def.examples Makefile "$AUTOPKGTEST_TMP/"
+
+# Symlink the installed binaries
+echo Symlinking the package binaries
+ln -s /bin/mt-st "$AUTOPKGTEST_TMP/mt"
+ln -s /sbin/stinit "$AUTOPKGTEST_TMP/stinit"
+
+# And then run tests
+echo Running tests
+cd "$AUTOPKGTEST_TMP"
+make check

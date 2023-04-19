@@ -17,3 +17,7 @@ override_dh_installman:
 	cp mt.1 debian/mt-st.1
 	dh_installman
 	rm debian/mt-st.1
+
+# Default make test doesn't work due to default tape device.
+override_dh_auto_test:
+	TAPE= dh_auto_test
