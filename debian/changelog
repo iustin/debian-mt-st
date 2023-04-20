@@ -1,3 +1,11 @@
+mt-st (1.7-1) unstable; urgency=medium
+
+  * New upstream release fixing a bug triggered by the test suite on
+    mips64el, arm64 and s390x, but not on amd64, so was not found until
+    the 1.6 upload.
+
+ -- Iustin Pop <iustin@debian.org>  Thu, 20 Apr 2023 23:30:00 +0200
+
 mt-st (1.6-1) unstable; urgency=medium
 
   * New upstream minor release, adding a couple of new density codes.
