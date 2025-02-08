@@ -58,6 +58,7 @@ typedef struct _devdef_tr {
     int long_timeout;
     int cleaning;
     int nowait;
+    int weof_nowait;
     int sili;
     modepar_tr modedefs[4];
 } devdef_tr;
@@ -259,6 +260,7 @@ find_pars(FILE *dbf, char *company, char *product, char *rev, devdef_tr *defs, i
     defs->long_timeout = (-1);
     defs->cleaning = (-1);
     defs->nowait = (-1);
+    defs->weof_nowait = (-1);
     defs->sili = (-1);
     for (i = 0; i < NBR_MODES; i++) {
         defs->modedefs[i].defined = FALSE;
@@ -368,6 +370,8 @@ find_pars(FILE *dbf, char *company, char *product, char *rev, devdef_tr *defs, i
                 defs->cleaning = num_arg(t);
             if ((t = find_string(modebuf, "no-w", line, LINEMAX)) != NULL)
                 defs->nowait = num_arg(t);
+            if ((t = find_string(modebuf, "weof-n", line, LINEMAX)) != NULL)
+                defs->weof_nowait = num_arg(t);
             if ((t = find_string(modebuf, "sili", line, LINEMAX)) != NULL)
                 defs->sili = num_arg(t);
 
@@ -677,11 +681,11 @@ static int find_devfiles(int tapeno, char **names)
 
 static int set_defs(devdef_tr *defs, char **fnames)
 {
-    int i, tape;
+    int i, tape, fails;
     int clear_set[2];
     struct mtop op;
 
-    for (i = 0; i < NBR_MODES; i++) {
+    for (i = fails = 0; i < NBR_MODES; i++) {
         if (*fnames[i] == '\0' || !defs->modedefs[i].defined)
             continue;
 
@@ -695,13 +699,17 @@ static int set_defs(devdef_tr *defs, char **fnames)
             if (defs->do_rewind) {
                 op.mt_op = MTREW;
                 op.mt_count = 1;
-                ioctl(tape, MTIOCTOP, &op); /* Don't worry about result */
+                if (ioctl(tape, MTIOCTOP, &op) != 0) {
+                    fails++;
+                    fprintf(stderr, "Rewind of %s fails.\n", fnames[i]);
+                }
             }
 
             if (defs->drive_buffering >= 0) {
                 op.mt_op = MTSETDRVBUFFER;
                 op.mt_count = MT_ST_DEF_DRVBUFFER | defs->drive_buffering;
                 if (ioctl(tape, MTIOCTOP, &op) != 0) {
+                    fails++;
                     fprintf(stderr, "Can't set drive buffering to %d.\n", defs->drive_buffering);
                 }
             }
@@ -710,6 +718,7 @@ static int set_defs(devdef_tr *defs, char **fnames)
                 op.mt_op = MTSETDRVBUFFER;
                 op.mt_count = MT_ST_SET_TIMEOUT | defs->timeout;
                 if (ioctl(tape, MTIOCTOP, &op) != 0) {
+                    fails++;
                     fprintf(stderr, "Can't set device timeout %d s.\n", defs->timeout);
                 }
             }
@@ -718,6 +727,7 @@ static int set_defs(devdef_tr *defs, char **fnames)
                 op.mt_op = MTSETDRVBUFFER;
                 op.mt_count = MT_ST_SET_LONG_TIMEOUT | defs->long_timeout;
                 if (ioctl(tape, MTIOCTOP, &op) != 0) {
+                    fails++;
                     fprintf(stderr, "Can't set device long timeout %d s.\n",
                             defs->long_timeout);
                 }
@@ -727,6 +737,7 @@ static int set_defs(devdef_tr *defs, char **fnames)
                 op.mt_op = MTSETDRVBUFFER;
                 op.mt_count = MT_ST_SET_CLN | defs->cleaning;
                 if (ioctl(tape, MTIOCTOP, &op) != 0) {
+                    fails++;
                     fprintf(stderr, "Can't set cleaning request parameter to %x\n",
                             defs->cleaning);
                 }
@@ -738,6 +749,8 @@ static int set_defs(devdef_tr *defs, char **fnames)
         clear_set[0] = clear_set[1] = 0;
         if (defs->nowait >= 0)
             clear_set[defs->nowait != 0] |= MT_ST_NOWAIT;
+        if (defs->weof_nowait >= 0)
+            clear_set[defs->weof_nowait != 0] |= MT_ST_NOWAIT_EOF;
         if (defs->sili >= 0)
             clear_set[defs->sili != 0] |= MT_ST_SILI;
         if (defs->modedefs[i].buffer_writes >= 0)
@@ -768,6 +781,7 @@ static int set_defs(devdef_tr *defs, char **fnames)
         if (clear_set[0] != 0) {
             op.mt_count = MT_ST_CLEARBOOLEANS | clear_set[0];
             if (ioctl(tape, MTIOCTOP, &op) != 0) {
+                fails++;
                 fprintf(stderr, "Can't clear the tape options (bits 0x%x, mode %d).\n",
                         clear_set[0], i);
             }
@@ -775,6 +789,7 @@ static int set_defs(devdef_tr *defs, char **fnames)
         if (clear_set[1] != 0) {
             op.mt_count = MT_ST_SETBOOLEANS | clear_set[1];
             if (ioctl(tape, MTIOCTOP, &op) != 0) {
+                fails++;
                 fprintf(stderr, "Can't set the tape options (bits 0x%x, mode %d).\n",
                         clear_set[1], i);
             }
@@ -783,6 +798,7 @@ static int set_defs(devdef_tr *defs, char **fnames)
         if (defs->modedefs[i].blocksize >= 0) {
             op.mt_count = MT_ST_DEF_BLKSIZE | defs->modedefs[i].blocksize;
             if (ioctl(tape, MTIOCTOP, &op) != 0) {
+                fails++;
                 fprintf(stderr, "Can't set blocksize %d for mode %d.\n",
                         defs->modedefs[i].blocksize, i);
             }
@@ -790,6 +806,7 @@ static int set_defs(devdef_tr *defs, char **fnames)
         if (defs->modedefs[i].density >= 0) {
             op.mt_count = MT_ST_DEF_DENSITY | defs->modedefs[i].density;
             if (ioctl(tape, MTIOCTOP, &op) != 0) {
+                fails++;
                 fprintf(stderr, "Can't set density %x for mode %d.\n",
                         defs->modedefs[i].density, i);
             }
@@ -797,6 +814,7 @@ static int set_defs(devdef_tr *defs, char **fnames)
         if (defs->modedefs[i].compression >= 0) {
             op.mt_count = MT_ST_DEF_COMPRESSION | defs->modedefs[i].compression;
             if (ioctl(tape, MTIOCTOP, &op) != 0) {
+                fails++;
                 fprintf(stderr, "Can't set compression %d for mode %d.\n",
                         defs->modedefs[i].compression, i);
             }
@@ -804,7 +822,7 @@ static int set_defs(devdef_tr *defs, char **fnames)
 
         close(tape);
     }
-    return TRUE;
+    return (fails == 0);
 }
 
 
@@ -870,7 +888,7 @@ static char usage(int retval)
 int main(int argc, char **argv)
 {
     FILE *dbf = NULL;
-    int argn;
+    int argn, retval = 0;
     int tapeno, parse_only = FALSE;
     char *dbname = NULL;
     char *convp;
@@ -927,8 +945,10 @@ int main(int argc, char **argv)
                 fprintf(stderr, "Can't find tape number for name '%s'.\n", argv[argn]);
                 continue;
             }
-            if (!define_tape(tapeno, dbf, &defs, TRUE))
+            if (!define_tape(tapeno, dbf, &defs, TRUE)) {
                 fprintf(stderr, "Definition for '%s' failed.\n", argv[argn]);
+                retval = 1;
+            }
         }
     } else { /* Initialize all SCSI tapes */
         for (tapeno = 0; tapeno < MAX_TAPES; tapeno++)
@@ -939,5 +959,5 @@ int main(int argc, char **argv)
             }
     }
 
-    return 0;
+    return retval;
 }
