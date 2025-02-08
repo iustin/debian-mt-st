@@ -1,3 +1,9 @@
+mt-st (1.8-1) UNRELEASED; urgency=medium
+
+  * New upstream minor release.
+
+ -- Iustin Pop <iustin@debian.org>  Sat, 08 Feb 2025 22:19:51 +0100
+
 mt-st (1.7-1) unstable; urgency=medium
 
   * New upstream release fixing a bug triggered by the test suite on
