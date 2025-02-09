@@ -10,8 +10,8 @@ DESTDIR = $(CURDIR)/debian/mt-st
 
 override_dh_auto_install:
 	install -m 644 debian/stinit.def $(DESTDIR)/etc/
-	install mt $(DESTDIR)/bin/mt-st
-	install stinit $(DESTDIR)/sbin/
+	install mt $(DESTDIR)/usr/bin/mt-st
+	install stinit $(DESTDIR)/usr/sbin/
 
 override_dh_installman:
 	cp mt.1 debian/mt-st.1

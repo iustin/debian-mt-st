@@ -1,0 +1,6 @@
+Name: mt
+Link: /usr/bin/mt
+Alternative: /usr/bin/mt-st
+Dependents:
+ /usr/share/man/man1/mt.1.gz mt.1.gz /usr/share/man/man1/mt-st.1.gz
+Priority: 20
