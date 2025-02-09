@@ -20,7 +20,7 @@ License: GPL-2
 Files: debian/*
 Copyright: Copyright 2001,2004 Philippe Troin <phil@fifi.org>
                      2006-2008 Jan Christoph Nordholz <hesso@pool.math.tu-berlin.de>
-                     2014-2023 Iustin Pop <iustin@debian.org>
+                     2014-2025 Iustin Pop <iustin@debian.org>
 License: GPL-2
 
 License: GPL-2
