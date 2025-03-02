@@ -11,8 +11,8 @@ cp -a tests stinit.def.examples Makefile "$AUTOPKGTEST_TMP/"
 
 # Symlink the installed binaries
 echo Symlinking the package binaries
-ln -s /bin/mt-st "$AUTOPKGTEST_TMP/mt"
-ln -s /sbin/stinit "$AUTOPKGTEST_TMP/stinit"
+ln -s /usr/bin/mt-st "$AUTOPKGTEST_TMP/mt"
+ln -s /usr/sbin/stinit "$AUTOPKGTEST_TMP/stinit"
 
 # And then run tests
 echo Running tests
