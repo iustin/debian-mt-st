@@ -1,7 +1,6 @@
 version=4
-# note tags are named mt-st-$ver, hence the custom regex, and that
-# there's no need for filename mangle since upstream publishes
-# properly-named tarballs.
-opts=pgpsigurlmangle=s/$/.asc/ \
-  https://github.com/iustin/mt-st/releases \
-  /download/mt-st-(?:[\d\.]+?)/mt-st-v?(\d\S*)\.tar\.gz
+# Use the API, since the releases HTML no longer lists assets.
+opts="searchmode=plain, \
+      pgpsigurlmangle=s/$/.asc/" \
+  https://api.github.com/repos/iustin/mt-st/releases?per_page=50 \
+  https://github.com/iustin/mt-st/releases/download/[^/]+/mt-st-@ANY_VERSION@\.tar\.gz
