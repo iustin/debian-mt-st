@@ -1,6 +1,7 @@
-version=4
+Version: 5
+
 # Use the API, since the releases HTML no longer lists assets.
-opts="searchmode=plain, \
-      pgpsigurlmangle=s/$/.asc/" \
-  https://api.github.com/repos/iustin/mt-st/releases?per_page=50 \
-  https://github.com/iustin/mt-st/releases/download/[^/]+/mt-st-@ANY_VERSION@\.tar\.gz
+Source: https://api.github.com/repos/iustin/mt-st/releases?per_page=50
+Matching-Pattern: https://github.com/iustin/mt-st/releases/download/[^/]+/mt-st-@ANY_VERSION@\.tar\.gz
+Pgpsigurlmangle: s/$/.asc/
+Searchmode: plain
