@@ -1,4 +1,4 @@
-mt-st (1.9-1) UNRELEASED; urgency=medium
+mt-st (1.9-1) unstable; urgency=medium
 
     This release fixes many cases where mt and stinit silently did something
     other than what was asked. Some of these fixes may affect existing
@@ -35,7 +35,7 @@ mt-st (1.9-1) UNRELEASED; urgency=medium
     For full details, please read the upstream changelog in
     /usr/share/doc/mt-st/changelog.gz.
 
- -- Iustin Pop <iustin@debian.org>  Mon, 16 Nov 2026 21:29:31 +0000
+ -- Iustin Pop <iustin@debian.org>  Mon, 16 Nov 2026 22:52:53 +0100
 
 mt-st (1.3-1) unstable; urgency=medium
 
