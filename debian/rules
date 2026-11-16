@@ -1,12 +1,11 @@
 #!/usr/bin/make -f
 
-export DEB_BUILD_HARDENING=1
 export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 
 DESTDIR = $(CURDIR)/debian/mt-st
 
 %:
-	dh $@ --with bash-completion
+	dh $@ --with bash-completion --without=single-binary
 
 override_dh_auto_install:
 	install -m 644 debian/stinit.def $(DESTDIR)/etc/
