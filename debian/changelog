@@ -1,9 +1,10 @@
-mt-st (1.9-1) UNRELEASED; urgency=medium
+mt-st (1.9-1) unstable; urgency=medium
 
   * New upstream release, with significant bug fixes and improvements to
     various corner cases in parameters and stdinit.def parsing.
+  * Update/refresh packaging.
 
- -- Iustin Pop <iustin@debian.org>  Mon, 16 Nov 2026 22:06:32 +0100
+ -- Iustin Pop <iustin@debian.org>  Mon, 16 Nov 2026 22:48:47 +0100
 
 mt-st (1.8-2) unstable; urgency=medium
 
