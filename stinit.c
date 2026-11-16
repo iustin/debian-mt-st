@@ -70,6 +70,12 @@ typedef struct _devdef_tr {
 #define MAX_TAPES 32
 #define NBR_MODES 4
 
+/* The results of do_inquiry() and define_tape(); TAPE_NOT_FOUND means
+   that there is no such tape, as opposed to a tape that failed */
+#define TAPE_OK 0
+#define TAPE_FAILED 1
+#define TAPE_NOT_FOUND 2
+
 
 static int verbose = 0;
 
@@ -118,6 +124,29 @@ static FILE *open_database(char *base)
 }
 
 
+/* Find the parameter named target in the definition string s, return its
+   value and REMOVE the parameter from s.
+
+   The string s is a sequence of whitespace separated parameters of the form
+   "key", "key=value" or "key = value". A key starts with a letter and
+   continues with letters, digits and '-'. A value is either a quoted string
+   ("..."), or a run of letters, digits and '-' (its first character may be
+   anything, e.g. a sign). A parameter without a value has the value "1".
+
+   Matching is by prefix: the key in s must start with target, so the target
+   "manuf" matches "manufacturer" (and also e.g. "manufxyz"). Only the first
+   matching parameter is used and removed; a later duplicate stays in s.
+
+   The removal is what the error checking in find_pars() relies on: after all
+   known parameters have been looked up, any text left in s is unknown or
+   malformed. Note that only the parameter itself is removed, not the
+   whitespace around it.
+
+   On success, the value (with the quotes stripped) is copied into buf
+   (truncated to buflen - 1 characters, or strdup()-ed if buf is NULL) and buf
+   is returned. If target is not found, or the end of s is reached in a
+   malformed parameter ("key=" or an unterminated quote), NULL is returned and
+   buf is set to the empty string. */
 static char *find_string(char *s, char *target, char *buf, int buflen)
 {
     int have_arg;
@@ -140,15 +169,21 @@ static char *find_string(char *s, char *target, char *buf, int buflen)
                     cp++;
                     for (cp2 = cp; *cp2 != '"' && *cp2 != '\0'; cp2++)
                         ;
+                    if (*cp2 == '\0') /* Unterminated quoted value */
+                        return NULL;
                 } else {
+                    /* Check if we actually have a non-empty argument. Note
+                       that this only catches "key=" at the end of the
+                       string: in "key= next", the value is "next". */
                     if (*cp == '\0')
                         return NULL;
                     else
                         for (cp2 = cp + 1; isalnum(*cp2) || *cp2 == '-'; cp2++)
                             ;
+                    /* Unlike a quoted one, an unquoted value can end the
+                       string (e.g. when placed directly before the closing
+                       brace), so there is no end of string check here. */
                 }
-                if (*cp2 == '\0')
-                    return NULL;
                 have_arg = TRUE;
                 argp = cp;
             } else {
@@ -188,6 +223,9 @@ static char *find_string(char *s, char *target, char *buf, int buflen)
 }
 
 
+/* Convert a parameter value to a number. Decimal, hex (0x) and octal (0)
+   are accepted, with an optional 'k' (* 1024) or 'M' (* 1024 * 1024) suffix.
+   Anything after the number is ignored, and there is no overflow check. */
 static int num_arg(char *t)
 {
     int nbr;
@@ -204,47 +242,134 @@ static int num_arg(char *t)
 }
 
 
+/* Return values of next_block() */
+#define NB_OK 1
+#define NB_EOF 0
+#define NB_ERROR (-1)
+
+/* Read from the database into buf all the text up to the next limiter
+   character. find_pars() calls this alternately with '{' (to get the
+   identification part of a definition block) and '}' (to get its body).
+
+   The function keeps state between calls: lbuf holds the not yet used rest
+   of the current line. When the limiter is found in the middle of a line,
+   the text before it is returned, the limiter itself is dropped, and the
+   text after it (minus leading whitespace) is kept in lbuf for the next
+   call. Calling with limiter == 0 (and buf == NULL) rewinds the file and
+   clears this state.
+
+   The text is transformed as follows:
+   - '#' and the rest of the line are removed (comments);
+   - lines not containing the limiter are appended with their leading
+     whitespace removed and followed by one space, which replaces the
+     newline;
+   - the part before the limiter is appended as is, including any leading
+     whitespace;
+   - whitespace inside or at the end of lines is kept unchanged.
+   For example, "a=1\n  b=2  \n  c=3 }" read with '}' gives
+   " a=1 b=2     c=3 " (the first space comes from the initially empty
+   lbuf; the five spaces between "b=2" and "c=3" are the two trailing ones,
+   the newline, and the two leading ones of the last line). The parsing
+   done on the result ignores the extra whitespace.
+
+   Returns NB_OK on success, NB_EOF if the end of the file was reached
+   before the limiter (the text read so far is left in buf), and NB_ERROR
+   (after printing a message) if the text doesn't fit into buf or a line
+   doesn't fit into lbuf. */
 static int next_block(FILE *dbf, char *buf, size_t buflen, int limiter)
 {
-    size_t len;
+    size_t len, n;
     char *cp, *bp;
     static char lbuf[LINEMAX];
 
     if (limiter == 0) { /* Restart */
         rewind(dbf);
         lbuf[0] = '\0';
-        return TRUE;
+        return NB_OK;
     }
 
+    buf[0] = '\0';
     for (len = 0;;) {
         bp = buf + len;
         if ((cp = strchr(lbuf, limiter)) != NULL) {
             *cp = '\0';
+            /* Need room for the text and the terminating NUL. */
+            if (len + strlen(lbuf) + 1 > buflen) {
+                fprintf(stderr, "Too long definition: '%s'\n", buf);
+                return NB_ERROR;
+            }
             strcpy(bp, lbuf);
             cp++;
             SKIP_WHITE(cp);
             memmove(lbuf, cp, strlen(cp) + 1);
-            return TRUE;
-        }
-        if (len + strlen(lbuf) >= buflen) {
-            fprintf(stderr, "Too long definition: '%s'\n", buf);
-            return FALSE;
+            return NB_OK;
         }
         cp = lbuf;
         SKIP_WHITE(cp);
+        /* Need room for the text, the trailing space and the NUL. */
+        if (len + strlen(cp) + 2 > buflen) {
+            fprintf(stderr, "Too long definition: '%s'\n", buf);
+            return NB_ERROR;
+        }
         strcpy(bp, cp);
         strcat(bp, " ");
         len += strlen(cp) + 1;
         if (fgets(lbuf, LINEMAX, dbf) == NULL)
-            return FALSE;
+            return NB_EOF;
+        n = strlen(lbuf);
+        if (n > 0 && lbuf[n - 1] == '\n')
+            lbuf[n - 1] = '\0';
+        else if (!feof(dbf)) {
+            fprintf(stderr, "Too long line in database (maximum is %d characters): '%s'\n",
+                    LINEMAX - 2, lbuf);
+            return NB_ERROR;
+        }
         if ((cp = strchr(lbuf, '#')) != NULL)
             *cp = '\0';
-        else
-            lbuf[strlen(lbuf) - 1] = '\0';
     }
 }
 
 
+/* Find the parameters for the device identified by company, product and
+   rev (as returned by INQUIRY) in the database, and store them in defs.
+
+   The database is a sequence of definition blocks:
+
+       manufacturer=X model=Y revision=Z {
+       common parameters
+       mode1 parameters for mode 1
+       mode2 parameters for mode 2 ...
+       }
+
+   For each block:
+   1. The identification part (before '{') is searched for the "manuf",
+      "model" and "rev" keywords; any other text there is silently ignored.
+   2. In normal mode, the block is skipped unless each given keyword is a
+      prefix of the corresponding INQUIRY string; a missing keyword matches
+      anything. In parse mode (-p), all blocks are processed.
+   3. The body is split at the "mode" keywords. The text before the first
+      one is the common part, and each mode section runs up to the next
+      "mode" keyword. Known issues: only "mo" is compared, without a word
+      boundary, so e.g. "more=1" starts a new (illegal) mode section; and a
+      block without any mode keyword sets nothing at all, even though the
+      manual page used to say it could be used for common definitions.
+   4. For each mode section, the common part followed by the section text is
+      put into modebuf, and every known parameter is looked up with
+      find_string(), which removes it from modebuf. If a parameter is given
+      twice, the first occurrence (i.e. the one in the common part) is used,
+      and the second one is left over (and reported as an error).
+   5. Any text left in modebuf is reported as an error.
+
+   The values are stored directly into defs, with -1 meaning "not given"
+   (set_defs() skips those). Since all matching blocks are processed in
+   order, a later block overrides the values set by an earlier one, for the
+   modes it defines. The device wide values (timeout, drive-buffering, ...)
+   are also parsed per mode section, so the last mode section setting them
+   wins.
+
+   In parse mode, returns TRUE if no errors were found. In normal mode,
+   returns TRUE if at least one mode was defined; parsing errors are only
+   reported, they don't make the function fail. */
 static int
 find_pars(FILE *dbf, char *company, char *product, char *rev, devdef_tr *defs, int parse_only)
 {
@@ -252,6 +377,8 @@ find_pars(FILE *dbf, char *company, char *product, char *rev, devdef_tr *defs, i
     char line[LINEMAX], defstr[DEFMAX], comdef[DEFMAX], modebuf[DEFMAX];
     char tmpcomp[LINEMAX], tmpprod[LINEMAX], tmprev[LINEMAX], *cp, c, *t;
     char *nextdef, *curdef, *comptr;
+    /* find_pars() is called once per tape when initializing several tapes;
+       call_nbr is used to report the leftover text errors only once. */
     static int call_nbr = 0;
 
     call_nbr++;
@@ -280,19 +407,30 @@ find_pars(FILE *dbf, char *company, char *product, char *rev, devdef_tr *defs, i
         defs->modedefs[i].sysv = (-1);
         defs->modedefs[i].defs_for_writes = (-1);
     }
-    next_block(dbf, NULL, 0, 0);
+    next_block(dbf, NULL, 0, 0); /* Rewind the database */
+
+    /* These are printed in the messages below, even when the database
+       has no blocks at all */
+    tmpcomp[0] = tmpprod[0] = tmprev[0] = '\0';
 
     /* Find matching inquiry block */
     for (errors = 0;;) {
+        int nb;
 
-        if (!next_block(dbf, defstr, DEFMAX, '{'))
+        nb = next_block(dbf, defstr, DEFMAX, '{');
+        if (nb == NB_ERROR)
+            return FALSE;
+        if (nb == NB_EOF)
             break;
 
         find_string(defstr, "manuf", tmpcomp, LINEMAX);
         find_string(defstr, "model", tmpprod, LINEMAX);
         find_string(defstr, "rev", tmprev, LINEMAX);
 
-        if (!next_block(dbf, defstr, DEFMAX, '}')) {
+        nb = next_block(dbf, defstr, DEFMAX, '}');
+        if (nb == NB_ERROR)
+            return FALSE;
+        if (nb == NB_EOF) {
             fprintf(stderr,
                     "End of definition block not found for ('%s', "
                     "'%s', '%s').\n",
@@ -300,6 +438,7 @@ find_pars(FILE *dbf, char *company, char *product, char *rev, devdef_tr *defs, i
             return FALSE;
         }
 
+        /* Skip the block if it doesn't match the device (steps 1-2) */
         if (!parse_only) {
             if (tmpcomp[0] != '\0' && strncmp(company, tmpcomp, strlen(tmpcomp)))
                 continue;
@@ -310,7 +449,8 @@ find_pars(FILE *dbf, char *company, char *product, char *rev, devdef_tr *defs, i
         } else if (verbose > 0)
             printf("\nParsing modes for ('%s', '%s', '%s').\n", tmpcomp, tmpprod, tmprev);
 
-        /* Block found, get the characteristics */
+        /* Block found, get the characteristics. First copy the text
+           before the first mode keyword into comdef (step 3). */
         for (nextdef = defstr;
              *nextdef != '\0' && (*nextdef != 'm' || strncmp(nextdef, "mode", 2)); nextdef++)
             ;
@@ -321,6 +461,9 @@ find_pars(FILE *dbf, char *company, char *product, char *rev, devdef_tr *defs, i
         comptr = comdef;
         SKIP_WHITE(comptr);
 
+        /* Process each mode section; nextdef points to its "mode" keyword.
+           The section is temporarily terminated by writing a NUL at the
+           start of the next one (the saved character c is put back). */
         for (; *nextdef != '\0';) {
             int tmpsize;
             curdef = nextdef;
@@ -332,7 +475,11 @@ find_pars(FILE *dbf, char *company, char *product, char *rev, devdef_tr *defs, i
             c = *nextdef;
             *nextdef = '\0';
 
-            mode = strtol(curdef + 4, &cp, 0) - 1;
+            /* Skip the "mode" keyword. The section can be shorter than
+               that, since the split above only checks for "mo" (e.g. a
+               stray "mo" at the end of the block), so don't skip past
+               its end. */
+            mode = strtol(curdef + strnlen(curdef, 4), &cp, 0) - 1;
             if (mode < 0 || mode >= NBR_MODES) {
                 fprintf(stderr, "Illegal mode for ('%s', '%s', '%s'):\n'%s'\n",
                         tmpcomp, tmpprod, tmprev, curdef);
@@ -341,6 +488,7 @@ find_pars(FILE *dbf, char *company, char *product, char *rev, devdef_tr *defs, i
                 continue;
             }
 
+            /* modebuf = common part + text after "modeN" (step 4) */
             if ((tmpsize = snprintf(modebuf, DEFMAX, "%s%s", comptr, cp)) >= DEFMAX) {
                 fprintf(stderr, "Definition too large for ('%s', '%s', '%s'): size %d, maximum is %d\n",
                         tmpcomp, tmpprod, tmprev, tmpsize, DEFMAX);
@@ -354,12 +502,15 @@ find_pars(FILE *dbf, char *company, char *product, char *rev, devdef_tr *defs, i
             if (verbose > 1)
                 fprintf(stderr, "Mode %d definition: %s\n", mode + 1, modebuf);
 
+            /* "disabled" undefines the mode, and the rest of the section is
+               ignored, without checking for errors */
             if ((t = find_string(modebuf, "disab", line, LINEMAX)) != NULL &&
                 strtol(t, NULL, 0) != 0) {
                 defs->modedefs[mode].defined = FALSE;
                 continue;
             }
 
+            /* Device wide parameters */
             if ((t = find_string(modebuf, "drive-", line, LINEMAX)) != NULL)
                 defs->drive_buffering = num_arg(t);
             if ((t = find_string(modebuf, "timeout", line, LINEMAX)) != NULL)
@@ -375,6 +526,7 @@ find_pars(FILE *dbf, char *company, char *product, char *rev, devdef_tr *defs, i
             if ((t = find_string(modebuf, "sili", line, LINEMAX)) != NULL)
                 defs->sili = num_arg(t);
 
+            /* Mode parameters */
             defs->modedefs[mode].defined = TRUE;
             if ((t = find_string(modebuf, "block", line, LINEMAX)) != NULL)
                 defs->modedefs[mode].blocksize = num_arg(t);
@@ -407,6 +559,8 @@ find_pars(FILE *dbf, char *company, char *product, char *rev, devdef_tr *defs, i
             if ((t = find_string(modebuf, "defs-for-w", line, LINEMAX)) != NULL)
                 defs->modedefs[mode].defs_for_writes = num_arg(t);
 
+            /* All known parameters have been removed from modebuf, so
+               anything left is unknown or malformed (step 5) */
             for (t = modebuf; *t == ' ' || *t == '\t'; t++)
                 ;
             if (*t != '\0' && call_nbr <= 1) {
@@ -447,9 +601,74 @@ find_pars(FILE *dbf, char *company, char *product, char *rev, devdef_tr *defs, i
 }
 
 
+/* Get the sense key, additional sense code (ASC) and qualifier (ASCQ) from
+   the sense data in sb (len bytes long), in either fixed or descriptor
+   format; returns FALSE if there is no (usable) sense data. */
+static int get_sense(const unsigned char *sb, int len, int *key, int *asc, int *ascq)
+{
+    if (len < 1)
+        return FALSE;
+    switch (sb[0] & 0x7f) {
+    case 0x70: /* Fixed format, current and deferred errors */
+    case 0x71:
+        if (len < 14)
+            return FALSE;
+        *key = sb[2] & 0x0f;
+        *asc = sb[12];
+        *ascq = sb[13];
+        return TRUE;
+    case 0x72: /* Descriptor format, current and deferred errors */
+    case 0x73:
+        if (len < 4)
+            return FALSE;
+        *key = sb[1] & 0x0f;
+        *asc = sb[2];
+        *ascq = sb[3];
+        return TRUE;
+    default:
+        return FALSE;
+    }
+}
+
+/* Print the sense key, ASC and ASCQ from the sense data in sb (len bytes
+   long), if there is any, as the end of an error message. */
+static void print_sense(const unsigned char *sb, int len)
+{
+    static const char *const key_names[16] = {
+        "NO SENSE",        "RECOVERED ERROR", "NOT READY",
+        "MEDIUM ERROR",    "HARDWARE ERROR",  "ILLEGAL REQUEST",
+        "UNIT ATTENTION",  "DATA PROTECT",    "BLANK CHECK",
+        "VENDOR SPECIFIC", "COPY ABORTED",    "ABORTED COMMAND",
+        "RESERVED",        "VOLUME OVERFLOW", "MISCOMPARE",
+        "COMPLETED"
+    };
+    int key, asc, ascq;
+
+    if (get_sense(sb, len, &key, &asc, &ascq))
+        fprintf(stderr, ", sense key 0x%x (%s), ASC 0x%02x, ASCQ 0x%02x", key,
+                key_names[key], asc, ascq);
+}
+
+
+#define CHECK_CONDITION 0x02
+#define RECOVERED_ERROR 0x01
+#define SG_DRIVER_SENSE 0x08
+
+/* Check the outcome of an SG_IO command: returns 0 if it was successful,
+   and EIO otherwise. A RECOVERED ERROR counts as a success: the command
+   completed, and the device only reports that it had to recover (e.g. by
+   retrying). The DRIVER_SENSE flag in driver_status only says that there
+   is sense data, so it is ignored here. */
 static int sg_io_errcheck(struct sg_io_hdr *hdp)
 {
-    if ((hdp->status & 0x7e) == 0 || hdp->host_status == 0 || hdp->driver_status == 0)
+    int key, asc, ascq;
+
+    if (hdp->host_status != 0 || (hdp->driver_status & ~SG_DRIVER_SENSE) != 0)
+        return EIO;
+    if ((hdp->status & 0x7e) == 0)
+        return 0;
+    if ((hdp->status & 0x7e) == CHECK_CONDITION &&
+        get_sense(hdp->sbp, hdp->sb_len_wr, &key, &asc, &ascq) && key == RECOVERED_ERROR)
         return 0;
     return EIO;
 }
@@ -465,6 +684,9 @@ static int sg_io_errcheck(struct sg_io_hdr *hdp)
 #endif
 #define IOCTL_HEADER_LENGTH 8
 
+/* Get the identification of the tape tname with an INQUIRY command;
+   returns TAPE_OK, TAPE_FAILED, or TAPE_NOT_FOUND if the kernel has no
+   such device. */
 static int do_inquiry(char *tname, char *company, char *product, char *rev, int print_non_found)
 {
     int fn;
@@ -476,13 +698,18 @@ static int do_inquiry(char *tname, char *company, char *product, char *rev, int 
     unsigned char sense_b[SENSE_BUFF_LEN];
 
     if ((fn = open(tname, O_RDONLY | O_NONBLOCK)) < 0) {
-        if (print_non_found || verbose > 0) {
-            if (errno == ENXIO)
+        int err = errno;
+
+        /* ENXIO: the device file exists, but the kernel has no such tape
+           (e.g. with a static /dev) */
+        if (err == ENXIO) {
+            if (print_non_found || verbose > 0)
                 fprintf(stderr, "Device '%s' not found by kernel.\n", tname);
-            else
-                fprintf(stderr, "Can't open tape device '%s' (errno %d).\n", tname, errno);
+            return TAPE_NOT_FOUND;
         }
-        return FALSE;
+        /* Any other error is a failure of an existing tape */
+        fprintf(stderr, "Can't open tape device '%s' (errno %d).\n", tname, err);
+        return TAPE_FAILED;
     }
 
     /* Try SG_IO first, if it is not supported, use SCSI_IOCTL_SEND_COMMAND */
@@ -497,31 +724,56 @@ static int do_inquiry(char *tname, char *company, char *product, char *rev, int 
     io_hdr.sbp = sense_b;
     io_hdr.timeout = DEF_TIMEOUT;
     inqptr = buffer;
+    /* Clear the buffer, so that the identification is empty rather than
+       random if the drive returns less data than expected */
+    memset(buffer, 0, BUFLEN);
 
+    /* Two kinds of failures are handled below: the ioctl itself can fail
+       (it returns -1 and sets errno), or the device can complete the
+       command with an error status (which doesn't set errno). Only an
+       unsupported SG_IO ioctl makes us try SCSI_IOCTL_SEND_COMMAND. */
     result = ioctl(fn, SG_IO, &io_hdr);
-    if (!result)
-        result = sg_io_errcheck(&io_hdr);
-    if (result) {
-        if (errno == ENOTTY || errno == EINVAL) {
-            memset(buffer, 0, BUFLEN);
-            ip = (int *)&(buffer[0]);
-            *ip = 0;
-            *(ip + 1) = BUFLEN - 13;
+    if (result < 0 && (errno == ENOTTY || errno == EINVAL)) {
+        memset(buffer, 0, BUFLEN);
+        ip = (int *)&(buffer[0]);
+        *ip = 0;
+        *(ip + 1) = BUFLEN - 13;
 
-            cmd = &(buffer[8]);
-            cmd[0] = INQUIRY;
-            cmd[4] = 200;
+        cmd = &(buffer[8]);
+        cmd[0] = INQUIRY;
+        cmd[4] = 200;
 
-            result = ioctl(fn, SCSI_IOCTL_SEND_COMMAND, buffer);
-            inqptr = buffer + IOCTL_HEADER_LENGTH;
-        }
-        if (result) {
+        result = ioctl(fn, SCSI_IOCTL_SEND_COMMAND, buffer);
+        inqptr = buffer + IOCTL_HEADER_LENGTH;
+        /* A positive result is the SCSI status of the failed command, and
+           the sense data (if any) replaces the command at inqptr. */
+        if (result > 0) {
             close(fn);
-            sprintf((char *)buffer,
-                    "The SCSI INQUIRY for device '%s' failed (power off?)", tname);
-            perror((char *)buffer);
-            return FALSE;
+            fprintf(stderr, "The SCSI INQUIRY for device '%s' failed: SCSI status 0x%02x",
+                    tname, result);
+            print_sense(inqptr, BUFLEN - IOCTL_HEADER_LENGTH);
+            fprintf(stderr, ".\n");
+            return TAPE_FAILED;
         }
+    } else if (result == 0 && sg_io_errcheck(&io_hdr)) {
+        close(fn);
+        fprintf(stderr,
+                "The SCSI INQUIRY for device '%s' failed: SCSI status 0x%02x, "
+                "host status 0x%02x, driver status 0x%02x",
+                tname, io_hdr.status, io_hdr.host_status, io_hdr.driver_status);
+        print_sense(sense_b, io_hdr.sb_len_wr);
+        fprintf(stderr, ".\n");
+        return TAPE_FAILED;
+    }
+    if (result < 0) {
+        int err = errno;
+
+        close(fn);
+        snprintf((char *)buffer, BUFLEN,
+                 "The SCSI INQUIRY for device '%s' failed (power off?)", tname);
+        errno = err;
+        perror((char *)buffer);
+        return TAPE_FAILED;
     }
 
     memcpy(company, inqptr + 8, 8);
@@ -538,7 +790,7 @@ static int do_inquiry(char *tname, char *company, char *product, char *rev, int 
     rev[i] = '\0';
 
     close(fn);
-    return TRUE;
+    return TAPE_OK;
 }
 
 
@@ -826,9 +1078,11 @@ static int set_defs(devdef_tr *defs, char **fnames)
 }
 
 
+/* Initialize the tape tapeno from the definitions in dbf; returns TAPE_OK,
+   TAPE_FAILED, or TAPE_NOT_FOUND if there is no such tape. */
 static int define_tape(int tapeno, FILE *dbf, devdef_tr *defptr, int print_non_found)
 {
-    int i;
+    int i, result;
     char company[10], product[20], rev[5], *tname, *fnames[NBR_MODES];
 
     if (verbose > 0)
@@ -836,7 +1090,7 @@ static int define_tape(int tapeno, FILE *dbf, devdef_tr *defptr, int print_non_f
 
     if ((fnames[0] = calloc(NBR_MODES, PATH_MAX)) == NULL) {
         fprintf(stderr, "Can't allocate name buffers.\n");
-        return FALSE;
+        return TAPE_FAILED;
     }
     for (i = 1; i < NBR_MODES; i++)
         fnames[i] = fnames[i - 1] + PATH_MAX;
@@ -845,16 +1099,16 @@ static int define_tape(int tapeno, FILE *dbf, devdef_tr *defptr, int print_non_f
         if (print_non_found)
             fprintf(stderr, "Can't find any device files for tape %d.\n", tapeno);
         free(fnames[0]);
-        return FALSE;
+        return TAPE_NOT_FOUND;
     }
     if (verbose > 1)
         for (i = 0; i < NBR_MODES; i++)
             printf("Mode %d, name '%s'\n", i + 1, fnames[i]);
 
     tname = fnames[0];
-    if (!do_inquiry(tname, company, product, rev, print_non_found)) {
+    if ((result = do_inquiry(tname, company, product, rev, print_non_found)) != TAPE_OK) {
         free(fnames[0]);
-        return FALSE;
+        return result;
     }
     if (verbose > 0)
         printf("The manufacturer is '%s', product is '%s', and revision "
@@ -864,16 +1118,16 @@ static int define_tape(int tapeno, FILE *dbf, devdef_tr *defptr, int print_non_f
     if (!find_pars(dbf, company, product, rev, defptr, FALSE)) {
         fprintf(stderr, "Can't find defaults for tape number %d.\n", tapeno);
         free(fnames[0]);
-        return FALSE;
+        return TAPE_FAILED;
     }
 
     if (!set_defs(defptr, fnames)) {
         free(fnames[0]);
-        return FALSE;
+        return TAPE_FAILED;
     }
 
     free(fnames[0]);
-    return TRUE;
+    return TAPE_OK;
 }
 
 
@@ -909,7 +1163,7 @@ int main(int argc, char **argv)
             if (argn >= argc)
                 usage(1);
             dbname = argv[argn];
-        } else if (*(argv[argn] + 1) == '-' && *(argv[argn] + 2) == 'v') {
+        } else if (strcmp(argv[argn], "--version") == 0) {
             printf("stinit v. %s\n", VERSION);
             exit(0);
             break;
@@ -945,18 +1199,30 @@ int main(int argc, char **argv)
                 fprintf(stderr, "Can't find tape number for name '%s'.\n", argv[argn]);
                 continue;
             }
-            if (!define_tape(tapeno, dbf, &defs, TRUE)) {
+            if (define_tape(tapeno, dbf, &defs, TRUE) != TAPE_OK) {
                 fprintf(stderr, "Definition for '%s' failed.\n", argv[argn]);
                 retval = 1;
             }
         }
-    } else { /* Initialize all SCSI tapes */
-        for (tapeno = 0; tapeno < MAX_TAPES; tapeno++)
-            if (!define_tape(tapeno, dbf, &defs, FALSE)) {
-                fprintf(stderr, "Initialized %d tape device%s.\n", tapeno,
-                        (tapeno != 1 ? "s" : ""));
-                return 0; /* Process tapes until failure */
-            }
+    } else { /* Initialize all SCSI tapes, up to the first missing one */
+        int initialized = 0, failed = 0, result;
+
+        for (tapeno = 0; tapeno < MAX_TAPES; tapeno++) {
+            result = define_tape(tapeno, dbf, &defs, FALSE);
+            if (result == TAPE_NOT_FOUND)
+                break;
+            if (result == TAPE_OK)
+                initialized++;
+            else
+                failed++;
+        }
+        fprintf(stderr, "Initialized %d tape device%s.\n", initialized,
+                (initialized != 1 ? "s" : ""));
+        if (failed > 0) {
+            fprintf(stderr, "Initialization failed for %d tape device%s.\n",
+                    failed, (failed != 1 ? "s" : ""));
+            retval = 1;
+        }
     }
 
     return retval;

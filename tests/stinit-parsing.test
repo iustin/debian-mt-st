@@ -10,7 +10,7 @@
 # Checking complete stinit parsing
 ./stinit -v -v -p -f stinit.def.examples
 >>> /No errors found./
->>>2 /Mode 1 definition: scsi2logical=1 can-bsr=1 auto-lock=0 two-fms=0 drive-buffering=1 buffer-writes read-ahead=1 async-writes=1 can-partitions=0 fast-eom=1 blocksize=0 sili=1   timeout=900  long-timeout=14400     density=0x44 compression=0/
+>>>2 /Mode 1 definition: scsi2logical=1 can-bsr=1 auto-lock=0 two-fms=0 drive-buffering=1 buffer-writes read-ahead=1 async-writes=1 can-partitions=0 fast-eod=1 blocksize=0 sili=1   timeout=900  long-timeout=14400     density=0x44 compression=0/
 >>>= 0
 
 # Check units
@@ -26,5 +26,30 @@
 
 # Wrong definition
 ./stinit -p -v -f tests/data/bad-definition.data
+>>>2 /Warning: errors in definition for/
+>>>= 1
+
+# Definition too long for the internal buffer
+./stinit -p -f tests/data/too-long-definition.data
+>>>2 /Too long definition/
+>>>= 1
+
+# Line too long for the line buffer
+./stinit -p -f tests/data/too-long-line.data
+>>>2 /Too long line in database/
+>>>= 1
+
+# Last line without a trailing newline
+./stinit -p -f tests/data/no-final-newline.data
+>>> /No errors found./
+>>>= 0
+
+# Values directly before the closing brace are parsed
+./stinit -p -f tests/data/value-before-brace.data
+>>> /No errors found./
+>>>= 0
+
+# Unterminated quoted value
+./stinit -p -f tests/data/unterminated-quote.data
 >>>2 /Warning: errors in definition for/
 >>>= 1
