@@ -24,6 +24,13 @@
 >>>2 /Illegal mode for/
 >>>= 1
 
+# A stray "mo" at the very end of a maximum-size block is an illegal
+# mode, and must not make the parser read past the end of the buffer
+./stinit -p -f tests/data/mode-at-buffer-end.data
+>>> /Errors found!/
+>>>2 /Illegal mode for \('X', '', ''\):[[:space:]]'mo'/
+>>>= 1
+
 # No modes defined
 #./stinit -v -v -f tests/data/no-modes.data
 #>>> /Errors found!/
@@ -49,3 +56,12 @@
 ./stinit -f stinit.def.examples 1000a
 >>>2 /Invalid tape device index '1000a': don't know how to parse 'a'/
 >>>= 0
+
+# Only the exact --version is accepted
+./stinit --verbose
+>>>2 /Usage:/
+>>>= 1
+
+./stinit --vxyz
+>>>2 /Usage:/
+>>>= 1

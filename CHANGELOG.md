@@ -1,5 +1,142 @@
 # Changelog
 
+## Changes in version 1.9 (Sat, 14 Nov 2026)
+
+This release is mostly about correctness: it fixes a large number of
+bugs, many of them cases where mt or stinit silently did something
+other than what was asked. mt now rejects invalid numeric arguments
+instead of running the command with a different value; stinit has many
+definition file parsing fixes, detects and reports failures of the
+drive identification (the SCSI INQUIRY command), and no longer stops
+initializing the drives at the first one that fails. Several memory
+errors were also fixed, most of them found by running the tests under
+the sanitizers, and the manual pages and bash completion received many
+corrections.
+
+Since many errors that used to go unnoticed are now reported, and some
+settings are now applied differently, existing setups and scripts may
+be affected: please read the significant changes below.
+
+**Note on AI use:** a large part of the bugs fixed in this release were
+found and fixed with the help of Claude, Anthropic's AI model. All the
+changes credited to Iustin Pop below were made together with Claude,
+starting from an AI-assisted review of the code, and were reviewed by
+Iustin Pop; the corresponding commits carry a `Co-Authored-By: Claude`
+line.
+
+### Significant changes
+
+**mt: numeric arguments are now strictly checked.** Previously,
+invalid, empty or out of range numbers were silently converted to a
+different value, and the command was then run with it and reported
+success: for example `mt fsf abc` or `mt seek ""` used 0,
+`mt fsf 5000000000` skipped 705032704 files (the number was truncated to
+32 bits), `mt sttimeout abc` set the timeout to 0, `mt defblksize 64k`
+set the default block size to 64 bytes, and `mt asf abc` rewound the
+tape.
+
+Such arguments are now rejected with an error and exit code 3, without
+touching the tape or the driver settings. Valid numbers (including the
+documented `-1` for the `def*` commands) work as before.
+
+If you have seen unexplained tape positioning or driver settings in the
+past, this might be the cause. Scripts that unknowingly relied on the
+old behaviour (e.g. passing an empty variable) will now fail (Iustin
+Pop).
+
+**stinit: values directly before a closing brace are no longer
+ignored.** A value placed directly before the closing brace of a
+definition, as in `mode1 blocksize=0 compression=1}`, was silently
+dropped: `stinit -p` reported an error, but a normal run simply didn't
+apply that setting. Such values are now parsed correctly, so settings
+that were previously ignored will now be applied to the drive. If your
+`stinit.def` has definitions written this way, check that these settings
+are what you want (Iustin Pop).
+
+**stinit: failures of the SCSI INQUIRY command are now detected.** The
+status of the INQUIRY command, used to identify the drive, is now
+checked correctly; previously, a failed command was not detected, and
+stinit went on using whatever data it got back. As a consequence, stinit
+may now refuse to configure a drive whose INQUIRY command reports an
+error; a recovered error (sense key RECOVERED ERROR) is not considered
+a failure. The error message now shows the SCSI status and the sense data
+reported by the drive; previously it showed an unrelated system error,
+e.g. "No such file or directory" (Chris Dinneen and Iustin Pop).
+
+These checks could only be tested with the Linux `scsi_debug` emulated
+tape drive, not with real drives. If stinit no longer configures a drive
+that worked with the previous version, please report it at
+<https://github.com/iustin/mt-st/issues>, including the error message
+printed by stinit: it now shows the status and sense data reported by
+the drive, which should be enough to find out what went wrong.
+
+**stinit: without arguments, all drives are now initialized even if one
+of them fails.** Previously, stinit run without drive arguments stopped
+at the first drive it couldn't initialize, for any reason (no matching
+definition, a failed INQUIRY, a setting the driver refused, or the
+drive being in use), silently skipped all the following drives, and
+still exited with status 0. It now goes on with the next drive, reports
+how many drives failed, and exits with status 1 if any of them failed;
+as documented, it still stops at the first tape number that doesn't
+exist. Errors opening a drive (e.g. because it is in use) are now also
+reported. If you run stinit without arguments from a boot script or
+service, note that a drive without a matching definition now makes it
+exit with an error (Iustin Pop).
+
+**stinit: definition blocks without modes are ignored, and always have
+been.** Previous versions of the manual page and of the example file
+incorrectly said that a block without any `modeN` keyword (and with no
+identification keywords) can be used to define common parameters for
+all devices. If your `stinit.def` relies on this, those parameters have
+never been applied; move them into each device block, before the first
+`modeN` keyword. The manual page and the example file now describe the
+actual behaviour (Iustin Pop).
+
+### Bug fixes
+
+- stinit: many fixes in the definition file parsing: a final `}` was
+  lost when the last line of the file didn't end with a newline, lines
+  longer than 254 characters were misparsed (they are now reported as
+  errors), a too long definition overflowed a stack buffer (now also
+  reported as an error; as the definition file is installed by root, the
+  impact should be minimal), and a stray `mo` at the end of a maximum
+  size definition made the parser read past the end of a buffer (now
+  reported as an illegal mode) (Iustin Pop).
+- stinit: fix three memory errors outside the definition parsing: the
+  error message for a failed SCSI INQUIRY could overflow a stack buffer
+  when the device name was very long, the "No modes in definition"
+  warning printed uninitialized memory when the definition file was
+  empty, and a short reply to the INQUIRY command left part of the drive
+  identification filled with random data (Iustin Pop).
+- Stricter argument checking: both mt and stinit now only accept the
+  exact `--version` option (previously, any option starting with `--v`,
+  e.g. `--verbose`, printed the version), and `mt stshowoptions` now
+  rejects arguments, which were previously silently ignored (Chris
+  Dinneen, and Iustin Pop for stinit).
+- mt: remove the undocumented `cleaning` option of `stoptions`,
+  `stsetoptions` and `stclearoptions`, which sent invalid values to the
+  driver and always failed; use `stsetcln` instead (Chris Dinneen).
+
+### Minor changes
+
+- Documentation fixes: describe the quick (non-secure) erase via
+  `erase 0`, fix the stinit `fast-eod` keyword name and other errors in
+  the manual pages, and use `fast-eod` instead of the older `fast-mteom`
+  spelling in the example file (both are accepted by stinit) (Chris
+  Dinneen).
+- Bash completion improvements: complete the same keywords for
+  `stoptions`, `stsetoptions` and `stclearoptions`, allow completing
+  several of them, only match keywords from their beginning, and
+  complete the missing `-t` and `--version` options (Chris Dinneen).
+- mt: use a bounded write when building the sysfs path in
+  `stshowoptions` (hardening, Chris Dinneen).
+- Development: document the definition file parsing code, make UBSan
+  findings fail the CI sanitizers job, add a `make san-check` target
+  to run the sanitizer tests locally, and make the mt tests independent
+  of the system's default tape device (Iustin Pop).
+
+Thanks Chris for the many fixes and cleanups!
+
 ## Changes in version 1.8 (Sat, 08 Feb 2025)
 
 After almost two years, a number of minor fixes and improvements have accumulated:
