@@ -1,3 +1,42 @@
+mt-st (1.9-1) UNRELEASED; urgency=medium
+
+    This release fixes many cases where mt and stinit silently did something
+    other than what was asked. Some of these fixes may affect existing
+    setups and scripts:
+
+    - mt now checks numeric arguments strictly. Before, it silently turned
+      invalid, empty or out of range numbers into another value (often 0)
+      and still ran the command, e.g. "mt fsf abc", "mt seek ''" or
+      "mt defblksize 64k". These are now rejected with exit code 3, and the
+      tape is not touched. Scripts that pass e.g. an empty variable will now
+      fail.
+
+    - stinit no longer drops a value placed right before a closing brace,
+      e.g. "mode1 blocksize=0 compression=1}". These settings used to be
+      ignored and are now applied, so check your stinit.def if it has
+      definitions written this way.
+
+    - stinit now detects when the SCSI INQUIRY command used to identify a
+      drive fails, and may refuse to configure a drive that reports an
+      error. If a drive that worked before is no longer configured, please
+      report it with the error message stinit prints.
+
+    - stinit without arguments now initializes all drives even if one of
+      them fails, instead of silently stopping at the first failure and
+      exiting 0. It exits with status 1 if any drive failed, including a
+      drive with no matching definition. Check any boot scripts or services
+      that run it.
+
+    - Definition blocks without any modeN keyword are ignored, as they
+      always have been. The documentation wrongly said they set common
+      parameters for all devices. If you relied on this, move those
+      parameters into each device block.
+
+    For full details, please read the upstream changelog in
+    /usr/share/doc/mt-st/changelog.gz.
+
+ -- Iustin Pop <iustin@debian.org>  Mon, 16 Nov 2026 21:29:31 +0000
+
 mt-st (1.3-1) unstable; urgency=medium
 
     The algorithm for activating tape device parameters has changed
