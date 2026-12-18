@@ -5,4 +5,5 @@
 #
 # Common options (such as buffer-writes, read-ahead, async-writes,
 # scsi2logical=1) must be placed inside each device block before the
-# first modeN keyword; a standalone block without modes is ignored.
+# first modeN keyword; a standalone block without modes is ignored, and
+# was always ignored, despite what previous versions claimed.
