@@ -1,8 +1,8 @@
-# This file contains example definitions for different kinds of tape
-# devices. 
+# This file contains definitions for SCSI tape devices initialized by
+# stinit(8).
 #
 # You can find some examples in /usr/share/doc/mt-st/examples.
 #
-# Common definitions to be applied to all tape devices
-# (This is the driver's default)
-{buffer-writes read-ahead async-writes}
+# Common options (such as buffer-writes, read-ahead, async-writes,
+# scsi2logical=1) must be placed inside each device block before the
+# first modeN keyword; a standalone block without modes is ignored.
