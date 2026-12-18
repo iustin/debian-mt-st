@@ -11,6 +11,7 @@ INSTALL= install
 
 PROGS=mt stinit
 
+# mt.c and stinit.c include <linux/mtio.h> from the Linux kernel headers.
 
 # Release-related variables
 DISTFILES = \
@@ -19,7 +20,6 @@ DISTFILES = \
 	Makefile \
 	mt.1 \
 	mt.c \
-	mtio.h \
 	README.md \
 	mt-st.bash_completion \
 	stinit.8 \
@@ -31,7 +31,7 @@ DISTFILES = \
 TESTFILES = $(wildcard tests/*.test)
 TESTDATAFILES = $(wildcard tests/data/*)
 
-VERSION=1.9
+VERSION=1.10
 RELEASEDIR=mt-st-$(VERSION)
 TARFILE=mt-st-$(VERSION).tar.gz
 
