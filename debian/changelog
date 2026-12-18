@@ -2,6 +2,8 @@ mt-st (1.10-1) UNRELEASED; urgency=medium
 
   * New upstream release, dropping the vendored <mtio.h> file, which fixes
     "Convenient copy of mtio.h in source" (Closes: #739695).
+  * Update default /etc/stinit.def to remove the ignored mode-less block
+    and align its comments with stinit(8).
   * Refresh and clean up packaging (mark Multi-Arch: foreign, annotate test
     build-dependency with <!nocheck>, drop obsolete maintainer script and
     debhelper files).
