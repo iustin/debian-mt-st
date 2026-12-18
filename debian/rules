@@ -5,7 +5,7 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 DESTDIR = $(CURDIR)/debian/mt-st
 
 %:
-	dh $@ --with bash-completion --without=single-binary
+	dh $@ --without=single-binary
 
 override_dh_auto_install:
 	install -D -m 644 debian/stinit.def $(DESTDIR)/etc/stinit.def
