@@ -1,3 +1,10 @@
+mt-st (1.10-1) UNRELEASED; urgency=medium
+
+  * New upstream release, dropping the vendored <mtio.h> file, which fixes
+    "Convenient copy of mtio.h in source" (Closes: #739695).
+
+ -- Iustin Pop <iustin@debian.org>  Fri, 18 Dec 2026 21:07:33 +0100
+
 mt-st (1.9-1) unstable; urgency=medium
 
   * New upstream release, with significant bug fixes and improvements to
