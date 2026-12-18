@@ -11,6 +11,7 @@ Homepage: https://github.com/iustin/mt-st
 
 Package: mt-st
 Architecture: linux-any
+Multi-Arch: foreign
 Description: Linux SCSI tape driver aware magnetic tape control (aka mt)
  Mt-st contains a version of "mt" that is aware of Linux's SCSI tape
  driver. Mt-st is able to set some esoteric control flags like tape partitions.
